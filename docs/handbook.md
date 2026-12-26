@@ -4,7 +4,7 @@
 of it. Read this file first; it explains what the app is for, how it works, why it looks the way it does, where it
 stands, and what has to happen next. For details it links to the existing documents instead of repeating them.
 
-**Keep it current.** This handbook describes app version **0.1.66** (branch `os-version`; live: 0.1.61 since 2026-12-22). Every change to the app
+**Keep it current.** This handbook describes app version **0.1.66** (live since 2026-12-26). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
 Repository: `szabobarnaKI/wwit` (public; the name is historical, from "Wagon Wheel Illusion Test").
@@ -69,7 +69,7 @@ The short version:
 ## 3. The design in brief
 
 Exact parameters and the reason for each are in [design.md](design.md) (Sections 3-18 for IT, Section 22 for TOJ;
-parameter table in Section 18; all defaults in `js/config.js`). Summary of the defaults in 0.1.61:
+parameter table in Section 18; all defaults in `js/config.js`). Summary of the defaults in 0.1.66 (same test as 0.1.61):
 
 **Platform.** Static web page (HTML/JS, no server code) in Android Chrome or iPhone Safari, landscape, full screen,
 white background. Refresh rate measured before every run; only **55-65 Hz** accepted (phones at 90/120 Hz are asked to
@@ -178,13 +178,13 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 State on 2026-12-19 (details and dates: top of [handoff.md](handoff.md)):
 
-- **Live (`main` = `web-app`): 0.1.61** (IT mask = solid black rectangle, D68; needs ABBA bridging vs `?itMask=0`). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
+- **Live (`main` = `web-app`): 0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; needs ABBA bridging vs `?itMask=0`). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
   (0.1.55, D62), build hash + run QC + research-use label (0.1.57, D64). TOJ at 80 trials with the one-parameter
   curve (0.1.52-0.1.53, D59-D60).
 - **On branches, not live:** 0.1.60 leg-strip
   mask (`solid-mask`, D67, rejected: motion cue);
   0.1.56 QR session codes (`qr-session`); 0.1.28 calibrated CI for the wheel
-  (`ci-calibration`); 0.1.33/0.1.34 brief/dim grating (`grating-stimulus`). Next free version 0.1.62, next decision D69.
+  (`ci-calibration`); 0.1.33/0.1.34 brief/dim grating (`grating-stimulus`). Next free version 0.1.67, next decision D74.
 - **Pilot evidence so far (development only, not study evidence):**
   - IT: a young developer is off the 1-frame floor only with the 25 mm short line (about 2 frames at first, close to
     1 frame after practice, i.e. a practice effect); first older testers were clearly slower and well inside the

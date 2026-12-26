@@ -1,5 +1,5 @@
 # wwit web app handoff
-0.1.66 (D73) on branch os-version (from main 0.1.61), NOT deployed (2026-12-26, thread "Add automatic phone timing
+0.1.66 (D73) DEPLOYED to web-app + main 2026-12-26 (Barna card "Deploy 0.1.66 now"; branch os-version, from 0.1.61) (2026-12-26, thread "Add automatic phone timing
 report"): CSV columns os_version, browser_version (js/screensize.js detectVersions). Measurement unchanged. Phone timing
 report itself = GitHub Action in wwit-data (its README). Unmerged: 0.1.62-0.1.64 progress-breaks, 0.1.65 line-mask.
 Next free 0.1.67, D74.
