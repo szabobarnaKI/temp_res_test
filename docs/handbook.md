@@ -4,7 +4,7 @@
 of it. Read this file first; it explains what the app is for, how it works, why it looks the way it does, where it
 stands, and what has to happen next. For details it links to the existing documents instead of repeating them.
 
-**Keep it current.** This handbook describes app version **0.1.61** (live since 2026-12-22). Every change to the app
+**Keep it current.** This handbook describes app version **0.1.66** (branch `os-version`; live: 0.1.61 since 2026-12-22). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
 Repository: `szabobarnaKI/wwit` (public; the name is historical, from "Wagon Wheel Illusion Test").
@@ -107,6 +107,9 @@ easy-trial wording to the frozen release you use).
 - **Run quality control** (`js/qc.js`, QC_VERSION 1): fail flags INCOMPLETE, FRAME_TIMING, REFRESH_RATE, EASY_ERRORS,
   NO_ESTIMATE; warn flags such as SIDE_BIAS, FLOOR, CEILING, SIZE_ESTIMATED, SETTINGS_CHANGED. Failed runs tell the
   person to repeat the test. Limits: [regulatory/qc_limits.md](regulatory/qc_limits.md).
+- **Phone and update monitoring.** The CSV records the OS and browser version (0.1.66, D73). In the private data
+  repository an automatic report checks every upload and e-mails the PI when timing is bad, a check fails, or a phone
+  model, OS or browser version is new, plus a monthly summary (`wwit-data/README.md`).
 - **Traceability.** Every CSV row carries `app_version`, `build_hash` (fingerprint of the shipped files), URL
   overrides and the full protocol as JSON; frozen study releases under `release/<version>/` with a git tag.
 - **URL overrides for piloting.** Any `js/config.js` key can be set in the link (e.g. `?itShortMm=20&itTrials=60`);

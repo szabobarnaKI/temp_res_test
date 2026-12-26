@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { androidLookup, androidPxPerMm, iphoneKey, IPHONE_CSS_PPI } from '../js/screensize.js';
+import { androidLookup, androidPxPerMm, iphoneKey, IPHONE_CSS_PPI, detectVersions } from '../js/screensize.js';
 import { readConfig, DEFAULTS, halfSpacingDeg } from '../js/config.js';
 
 test('Galaxy S22 lookup and scale', () => {
@@ -69,4 +69,12 @@ test('0.1.31 grating: 20 luminance cycles per turn, sinusoidal', async () => {
   // period 18 deg: luminance repeats every 18 deg, and is mirrored at 9 deg (half a period = darkest)
   assert.ok(Math.abs(gratingLum(Math.PI / 10) - gratingLum(0)) < 1e-12);
   assert.ok(Math.abs(gratingLum(Math.PI / 20)) < 1e-12);
+});
+
+test('OS and browser version: Android hints, none on iPhone, never throws (D73)', async () => {
+  const hints = { platformVersion: '16.0.0', fullVersionList: [{ brand: 'Not)A;Brand', version: '8.0.0.0' },
+    { brand: 'Chromium', version: '159.0.1.2' }, { brand: 'Google Chrome', version: '159.0.1.2' }] };
+  assert.deepEqual(await detectVersions({ getHighEntropyValues: async () => hints }), { os: '16.0.0', browser: 'Google Chrome 159.0.1.2' });
+  assert.deepEqual(await detectVersions(null), { os: '', browser: '' });
+  assert.deepEqual(await detectVersions({ getHighEntropyValues: async () => { throw new Error('denied'); } }), { os: '', browser: '' });
 });

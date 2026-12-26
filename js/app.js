@@ -7,7 +7,7 @@ import { firthLogit } from './firth.js';
 import { parseQrPayload, cleanId } from './qrpayload.js';
 import { toCsv, trialRows, frameRows, TRIAL_COLS, FRAME_COLS } from './csv.js';
 import { WHEEL_DEFAULTS, makeWheel } from './wheel.js';
-import { detectScale } from './screensize.js';
+import { detectScale, detectVersions } from './screensize.js';
 import { t, num, LANG, LANGS, LANG_NAMES, applyStatic, chooseLang } from './i18n.js';
 import { flagSvg } from './flags.js';
 import { BUILD_HASH } from './build.js';
@@ -93,6 +93,7 @@ function sizeStatus() {
     ? t('sizeStatus', { method: sc.method, model: sc.model || t('modelUnknown'), acc: sc.accuracy })
     : t('detecting');
 }
+detectVersions().then(v => { state.versions = v; });   // 0.1.66 (D73): OS and browser version for the CSV
 detectScale().then(sc => {
   state.scale = sc; state.pxPerMm = sc.pxPerMm; sizeStatus();
 });
@@ -268,6 +269,7 @@ function startSession() {
       ...(BRIEF && practiceRounds.length ? { practice: practiceRounds.join(' ') } : {}) }),
     seed, calibHz: state.calib.hz, screenW: screen.width, screenH: screen.height,
     dpr: window.devicePixelRatio, userAgent: navigator.userAgent,
+    osVersion: state.versions?.os, browserVersion: state.versions?.browser,
   };
   practiceRounds = [];   // a later run on this page counts only its own practice
   show('scr-test'); runTrials();

@@ -49,6 +49,19 @@ export function iphoneKey(w, h, dpr) {
   return `${Math.min(w, h)}x${Math.max(w, h)}@${Math.round(dpr)}`;
 }
 
+/** 0.1.66 (D73): OS and full browser version for the phone timing report. Chrome's user agent always says "Android 10"
+ *  and hides the minor browser version; the high-entropy hints give both. '' where the browser has none (iPhone: the
+ *  user agent carries the version). Never throws: a run must not depend on it.
+ *  @returns {Promise<{os:string, browser:string}>} */
+export async function detectVersions(uaData = globalThis.navigator?.userAgentData) {
+  try {
+    const h = await uaData?.getHighEntropyValues?.(['platformVersion', 'fullVersionList']);
+    const list = (h?.fullVersionList ?? []).filter(b => !/not.*brand/i.test(b.brand));
+    const b = list.find(x => x.brand !== 'Chromium') ?? list[0];
+    return { os: h?.platformVersion ?? '', browser: b ? `${b.brand} ${b.version}` : '' };
+  } catch { return { os: '', browser: '' }; }
+}
+
 /** @returns {Promise<{pxPerMm:number, method:string, model:string, accuracy:string}>} */
 export async function detectScale() {
   const dpr = window.devicePixelRatio || 1;

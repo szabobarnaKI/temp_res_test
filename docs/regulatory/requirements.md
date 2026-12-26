@@ -11,6 +11,7 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-Q2 | Interrupted / timed-out trials are repeated and not counted | it: invalid trials shown again; toj: invalid shown again |
 | REQ-V1 | Every CSV row carries app_version, build_hash, url_overrides, protocol JSON | qc: CSV carries build hash; core: CSV columns |
 | REQ-V2 | build_hash matches the shipped files | build: fingerprint up to date |
+| REQ-V3 | CSV rows carry the real OS and browser version where the browser gives them; a run never depends on it | screen: "OS and browser version"; qc: CSV columns |
 | REQ-B1 | IT: at every planned duration the long side differs between left and right by at most one trial; run total within +-2 | it: "long side balanced at every duration" |
 | REQ-S3 | IT solid square mask (default): one black rectangle covering the whole figure, no checks, identical for both answers | it: "solid square mask", "noise mask" (coverage) |
 | REQ-S1 | IT mask covers both lines and the bar at every shape, does not depend on the long side, is reproducible per run | it: "noise mask" |

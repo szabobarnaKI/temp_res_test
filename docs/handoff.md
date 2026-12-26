@@ -1,4 +1,8 @@
 # wwit web app handoff
+0.1.66 (D73) on branch os-version (from main 0.1.61), NOT deployed (2026-12-26, thread "Add automatic phone timing
+report"): CSV columns os_version, browser_version (js/screensize.js detectVersions). Measurement unchanged. Phone timing
+report itself = GitHub Action in wwit-data (its README). Unmerged: 0.1.62-0.1.64 progress-breaks, 0.1.65 line-mask.
+Next free 0.1.67, D74.
 0.1.61 (D68) DEPLOYED to web-app + main 2026-12-22 18:45 UTC (Barna card "Go live now"; branch square-mask) (2026-12-22, thread "Correct inspection time scores for response bias"):
 IT mask itMask 3 (default) = solid black rectangle over the whole figure (same outline as the 0.1.59 check patch).
 0.1.60 (D67, branch solid-mask, preview only) = checks + solid strips over both legs: REJECTED by Barna (short leg

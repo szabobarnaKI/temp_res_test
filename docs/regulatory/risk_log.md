@@ -3,6 +3,7 @@
 | ID | Hazardous situation | Cause | Control | Verified by |
 | --- | --- | --- | --- | --- |
 | R1 | Wrong threshold from mistimed stimuli | dropped frames, adaptive refresh, slow phone | per-trial frame times; shown duration used (D51); FRAME_TIMING / REFRESH_RATE fail run | tests/qc.test.mjs, tests/it.test.mjs; photodiode check per model (open) |
+| R11 | OS, browser or phone update changes frame timing unnoticed | automatic updates | OS/browser version in CSV (D73); automatic report by model and version from wwit-data (after uploads, monthly) | tests/screen.test.mjs; report tests in wwit-data; screen response itself: slow-motion video (open) |
 | R2 | Wrong stimulus size | phone model not in table, display zoom | model tables; SIZE_ESTIMATED warn; scale method in CSV | tests/screen.test.mjs; ruler check (open) |
 | R3 | Result from a non-standard protocol | URL overrides left in a study link | overrides in CSV; SETTINGS_CHANGED warn; frozen release URLs | tests/qc.test.mjs |
 | R4 | Result cannot be traced to the code | root URL changes with each push | build_hash + app_version in every CSV row; release folders | tests/build.test.mjs |

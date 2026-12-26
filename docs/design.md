@@ -471,6 +471,7 @@ Each run produces two CSV files, named `wwit_<participant ID>_<phone ID>_<start 
 | `protocol` | JSON with every parameter used (all of Section 18), the figure geometry, language and practice scores |
 | `seed` | random seed (side order) |
 | `calib_hz`, `screen_w`, `screen_h`, `dpr`, `user_agent` | display check and device |
+| `os_version`, `browser_version` | Android version and full browser version (0.1.66); blank on iPhone, where `user_agent` carries them |
 | `order`, `trial`, `attempt` | order shown, scheduled trial number, repeat number |
 | `level_phase` | `warmup`, `easy` or `psi` |
 | `test` | `it` |
@@ -578,6 +579,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.66 | 2026-12-26 | OS and full browser version in the CSV (measurement unchanged) | D73 |
 | 0.1.61 | 2026-12-22 | IT mask = solid black rectangle (checks ~2x easier on iPhones; 0.1.60 leg strips gave a motion cue) | D68 |
 | 0.1.59 | 2026-12-21 | IT mask = random check patch (lightning bars could be read as SS runes) | D66 |
 

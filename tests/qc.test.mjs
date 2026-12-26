@@ -66,8 +66,10 @@ test('incomplete trials, refresh rate, side bias, floor, settings', () => {
 
 test('CSV carries the build hash and the run verdict on every row', () => {
   const { meta, at, fit } = itRun(a => { a[0].match = 0; });
+  meta.osVersion = '16.0.0'; meta.browserVersion = 'Google Chrome 159.0.1.2';
   const rows = trialRows(meta, at, fit);
-  for (const c of ['build_hash', 'run_valid', 'qc_fail', 'qc_warn', 'qc_version']) assert.ok(TRIAL_COLS.includes(c), c);
+  assert.deepEqual([rows[5].os_version, rows[5].browser_version], ['16.0.0', 'Google Chrome 159.0.1.2']);   // D73
+  for (const c of ['os_version', 'browser_version', 'build_hash', 'run_valid', 'qc_fail', 'qc_warn', 'qc_version']) assert.ok(TRIAL_COLS.includes(c), c);
   assert.equal(rows[5].build_hash, 'abc');
   assert.equal(rows[5].run_valid, true);
   assert.equal(rows[5].qc_warn, 'EASY_ERROR=1/6');
