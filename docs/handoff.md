@@ -1,8 +1,16 @@
 # wwit web app handoff
+0.1.67 (D74) PREVIEW ONLY, live stays 0.1.66 (2026-12-29, thread "Combine newest features into test link"; branch
+combined-test, preview/combined-test/) = main 0.1.66 + progress-breaks (0.1.64) + line-mask (0.1.65), nothing else new.
+To go live, merge combined-test; progress-breaks and line-mask are contained in it. Next free 0.1.68, D75.
 0.1.66 (D73) DEPLOYED to web-app + main 2026-12-26 (Barna card "Deploy 0.1.66 now"; branch os-version, from 0.1.61) (2026-12-26, thread "Add automatic phone timing
 report"): CSV columns os_version, browser_version (js/screensize.js detectVersions). Measurement unchanged. Phone timing
 report itself = GitHub Action in wwit-data (its README). Unmerged: 0.1.62-0.1.64 progress-breaks, 0.1.65 line-mask.
 Next free 0.1.67, D74.
+0.1.65 (D72) on branch line-mask (from main 0.1.61), NOT deployed (2026-12-25, thread "Correct inspection time scores
+for response bias"): IT mask itMask 4 (default) = random line pieces (3 mm wide, 5-14 mm, angles 0-180, ~55% black,
+seeded per mask) in the patch rectangle. Reason: Barna's 0.1.62 square run 67/68 correct at 1 frame ("the black square
+makes it easy"; "Find another mask"). D69-D71 / 0.1.62-0.1.64 = branch progress-breaks (other thread); merge both
+before deploying. npm test 81/81. Next free 0.1.66, D73.
 0.1.64 (D71) PREVIEW ONLY, live stays 0.1.61 (2026-12-25, same thread and branch) = 0.1.63 with the progress bar on
 screen during the whole test, not only between trials. Next free 0.1.65, D72.
 0.1.63 (D70) preview only, replaced by 0.1.64 (2026-12-25, thread "Add progress bar, breaks, repeat schedule"; branch
@@ -104,6 +112,12 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D74 2026-12-29 (Barna: "Provide a new link to test inspection time with the newest mask, progress bar, pauses and
+  error reporting features"; 0.1.67): one build with 0.1.64, 0.1.65 and 0.1.66, as a preview; live unchanged.
+- D72 2026-12-25 (Barna: "Find another mask", after the solid square left him at the 1-frame floor): IT mask 4 =
+  random line pieces of the line width (pattern mask), default on branch line-mask. Uniform mask hides but does not
+  disrupt the figure; pieces share the figure's features, none is tied to a leg (no growth cue), a trace in a gap
+  looks like another piece.
 - D71 2026-12-25 (Barna: "Make the progress bar visible all time during the test"; 0.1.64): the bar stays on screen in
   every phase of a trial (top edge, clear of the figure and mask). Its length changes only at the start of the blank
   after an answer, so nothing moves while a figure or mask is shown. Not shown in the demo or the practice.
