@@ -13,6 +13,7 @@ import { flagSvg } from './flags.js';
 import { BUILD_HASH } from './build.js';
 import { runQc, flagString, overrideString } from './qc.js';
 import { ItSession, ItFigure, itEstimate, itIconPath, pCorrect, itFigureFrom } from './it.js';
+import { progressShare, breakDue } from './pacing.js';
 import { TojSession, TojFigure, tojResult, tojIconSvg, pLeft, pAbs, tojFigureFrom } from './toj.js';
 
 const $ = id => document.getElementById(id);
@@ -232,7 +233,8 @@ async function runCheck(next) {
 $('btn-check-retry').onclick = () => runCheck(afterCheck);
 $('btn-check-ok').onclick = () => {
   if (afterCheck === 'instr') {
-    $('instr-n').textContent = BRIEF ? t('itInstrN', { n: B.n, min: Math.round(B.n * 3.5 / 60) }) : t('instrN');
+    $('instr-n').textContent = BRIEF ? t('itInstrN', { n: B.n, min: Math.round(B.n * 3.5 / 60) })
+      + (cfg.breaks ? ` ${t('breaksN', { b: cfg.breaks })}` : '') : t('instrN');
     show('scr-instr');
   } else { show('scr-test'); runTrials(); }
 };
@@ -271,6 +273,7 @@ function startSession() {
     dpr: window.devicePixelRatio, userAgent: navigator.userAgent,
     osVersion: state.versions?.os, browserVersion: state.versions?.browser,
   };
+  state.breaksTaken = 0; state.breakMs = undefined;
   practiceRounds = [];   // a later run on this page counts only its own practice
   show('scr-test'); runTrials();
 }
@@ -502,6 +505,9 @@ function setButtons(on) {
   $('btn-ccw').disabled = !on; $('btn-cw').disabled = !on;
   if (on) { $('btn-ccw').classList.remove('chosen'); $('btn-cw').classList.remove('chosen'); }
   $('progress').style.visibility = on ? 'hidden' : 'visible';   // no text on screen while the wheel turns
+  // 0.1.64 (D71, Barna: "Make the progress bar visible all time during the test"): on screen in every phase of a trial;
+  // its length changes only in the blank after an answer (setBar in runOneIt), never while a figure or mask is shown
+  $('bar').style.visibility = barOn ? 'visible' : 'hidden';
 }
 for (const [id, resp] of [['btn-ccw', 'ccw'], ['btn-cw', 'cw']]) {
   $(id).addEventListener('pointerdown', e => {
@@ -569,8 +575,28 @@ async function runOneIt(t) {
     stimMs: shownMs, shownFrames, frames: { ...f, intervals: undefined },
     frameOk, frameTimes: ts.map(v => Math.round(v * 100) / 100),
   });
+  setBar('bar', progressShare(state.session.attempts, state.session.total));
   await wait(cfg.iti, () => wheel.clear(false));
   return { rec, rateOk };
+}
+
+// ---------- 0.1.62 progress bar and breaks (D69; js/pacing.js) ----------
+let barOn = false;   // only in the test itself, not in the demo or the practice
+function setBar(id, share) { $(id).firstElementChild.style.width = `${Math.round(share * 1000) / 10}%`; }
+const LATE_TAP_MS = 800;   // a late or double tap meant for the last trial must not press the button of the new screen
+function tapOn(id) {
+  const b = $(id); b.disabled = true;
+  setTimeout(() => { b.disabled = false; }, LATE_TAP_MS);
+  return new Promise(r => { b.onclick = () => { b.onclick = null; r(); }; });
+}
+/** self-paced break number i; returns its length in ms */
+async function takeBreak(i) {
+  const t0 = performance.now();
+  $('break-msg').textContent = t('breakMsg', { i, n: cfg.breaks + 1 });
+  setBar('break-bar', progressShare(state.session.attempts, state.session.total));
+  show('scr-break');
+  await tapOn('btn-break-go');
+  return performance.now() - t0;
 }
 
 async function runOne(t) {
@@ -631,20 +657,36 @@ async function runTrials() {
   // speeds in deg/s follow the refresh rate measured in the last check (also after a pause), so every wheel moves
   // its planned deg/frame and none exceeds half the dot spacing per frame
   s.setHz(state.calib.hz);
+  barOn = BRIEF && cfg.bar === 1;
+  if (barOn) { $('progress').textContent = ''; setBar('bar', progressShare(s.attempts, s.total)); }
+  let breakMs;   // length of the break just taken, stored with the next trial
   while (!s.done) {
+    const due = BRIEF ? breakDue(s.attempts, s.total, cfg.breaks, state.breaksTaken) : 0;
+    if (due) {
+      breakMs = await takeBreak(due);
+      state.breaksTaken = due;
+      if (state.aborted) {   // the app was hidden during the break: check the display again, as after a pause
+        state.breakMs = breakMs; running = false; barOn = false;
+        requestFullscreenAndWakeLock(); runCheck('test'); return;
+      }
+      show('scr-test'); drawArrows(); setButtons(false);
+      await wait(cfg.breakReadyMs, () => wheel.clear(true));   // time to look back at the centre
+    }
+    if (state.breakMs !== undefined) { breakMs = state.breakMs; state.breakMs = undefined; }
     const t = s.next();
     // counts every wheel shown, so it moves on every trial (0.1.17: no total, the interval protocol decides the
     // length as it goes)
-    $('progress').textContent = `${s.attempts.length + 1}`;
+    if (!barOn) $('progress').textContent = `${s.attempts.length + 1}`;
     const { rec, rateOk } = await runOne(t);
+    if (breakMs !== undefined) { rec.breakBeforeMs = Math.round(breakMs); breakMs = undefined; }
     if (rec.reason === 'aborted' || !rateOk) {
-      running = false;
+      running = false; barOn = false;
       $('pause-msg').textContent = rec.reason === 'aborted'
         ? t('pauseHidden') : t('pauseRate', { hz: cfg.targetHz });
       show('scr-pause'); return;
     }
   }
-  running = false;
+  running = false; barOn = false;
   finish();
 }
 $('btn-resume').onclick = () => { requestFullscreenAndWakeLock(); runCheck('test'); };
@@ -658,7 +700,16 @@ function finish() {
   saveHistory();
   try { wakeLock?.release(); } catch { /* ignore */ }
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* ignore */ }
-  renderResult(state.meta, state.session.attempts, state.fit);
+  thanks(state.meta, state.session.attempts, state.fit);
+}
+
+// 0.1.62 (D69): thank-you screen, then the result and upload screen. The same words whatever the result; only a failed
+// quality check adds the request to repeat the run. (The repeat schedule of 0.1.62 was removed in 0.1.63, D70.)
+async function thanks(meta, attempts, fit) {
+  $('thanks-qc').textContent = runQc(meta, attempts, fit).valid ? '' : t('qcFail');
+  show('scr-thanks');
+  await tapOn('btn-thanks-go');
+  renderResult(meta, attempts, fit);
 }
 
 const f2 = (v, d = 1) => num(v, d);   // 0.1.30: decimal comma in sv/nb/da/hu

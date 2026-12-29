@@ -86,6 +86,7 @@ switch to 60 Hz, D34). Stimulus sizes in **millimetres** from device tables (iPh
 | Mask | solid black rectangle over the whole figure (0.1.61, D68); 0.1.59 random check patch (~2x easier on iPhones); before: two zig-zag bars, which could be read as SS runes |
 | Answer | tap the left or right half of the screen (pictures of the two figures as buttons) |
 | Trials | 80 = 2 warm-up (24 frames) + 78 main; every 16th main trial "easy" (24 frames); rest placed by Psi-marginal over 1-30 frames (Prins 2013); long side balanced at every duration (0.1.58) |
+| Pacing | grey progress bar, visible during the whole test (0.1.64, D71; no right/wrong information); 2 self-paced breaks, after 27 and 53 trials (0.1.62, D69) |
 | Model | P(correct) = 1/2 + (1/2 - lapse) / (1 + exp(-b (ln x - ln a))); IT = a (75% point); slope 1-10 and lapse 0-0.06 marginalised |
 | Result | posterior median of a in frames and ms; 95% credible interval stored (shown only with `?dev=1`) |
 | Practice | optional: 3 animated example rounds (hand taps the right answer), then 6 slow trials 90 -> 24 frames with feedback; not scored |
@@ -124,6 +125,8 @@ easy-trial wording to the frozen release you use).
   [auto_upload_options.md](auto_upload_options.md). Downloads are hidden (long-press the result or `?admin=1`).
 - **Identity.** Typed or QR-scanned participant ID, remembered per phone; random 8-character phone ID (D31).
 - **Languages.** English, Swedish, Norwegian (Bokmål), Danish, Hungarian (`js/i18n.js`), flag picker, `?lang=xx`.
+- **Pacing (0.1.62, preview).** Neutral progress bar, planned breaks and a thank-you screen (`js/pacing.js`). CSV:
+  `break_before_ms`. A schedule of 3 runs on 3 days was tried in 0.1.62 and removed in 0.1.63 (PI: disturbing, D70).
 - **Pause and resume.** Leaving the app or a refresh-rate change pauses the run; interrupted trials are repeated.
 - **Not yet live:** QR session codes (0.1.56, branch `qr-session`: a QR code carries study, participant ID, settings
   and upload target name; generator page `qr.html`). Preview: https://szabobarnaki.github.io/wwit/preview/qr-session/
@@ -140,6 +143,7 @@ No build step and no framework: plain ES modules served as static files by GitHu
 | `js/it.js` | IT figure, Psi placement, grid posterior and estimate |
 | `js/toj.js` | TOJ stimulus, placement and estimates |
 | `js/psi.js`, `js/trials.js`, `js/firth.js`, `js/wheel.js` | wagon-wheel test (legacy, `?test=0`) |
+| `js/pacing.js` | progress bar and breaks within a run |
 | `js/qc.js` | run QC verdict and flags |
 | `js/framestats.js` | per-trial frame statistics |
 | `js/screensize.js` | physical scale from device tables (`ANDROID_PPI`, iPhone table) |
@@ -181,7 +185,8 @@ State on 2026-12-19 (details and dates: top of [handoff.md](handoff.md)):
 - **Live (`main` = `web-app`): 0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; needs ABBA bridging vs `?itMask=0`). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
   (0.1.55, D62), build hash + run QC + research-use label (0.1.57, D64). TOJ at 80 trials with the one-parameter
   curve (0.1.52-0.1.53, D59-D60).
-- **On branches, not live:** 0.1.60 leg-strip
+- **On branches, not live:** 0.1.64 progress bar, breaks, thank-you screen (`progress-breaks`, D69-D71,
+  preview); 0.1.60 leg-strip
   mask (`solid-mask`, D67, rejected: motion cue);
   0.1.56 QR session codes (`qr-session`); 0.1.28 calibrated CI for the wheel
   (`ci-calibration`); 0.1.33/0.1.34 brief/dim grating (`grating-stimulus`). Next free version 0.1.67, next decision D74.
@@ -293,7 +298,7 @@ regulatory item moves. Detailed reasoning still goes to [handoff.md](handoff.md)
 | Document | What it holds |
 |---|---|
 | [design.md](design.md) | full design of IT and TOJ with parameters, reasons, simulations, Methods draft, verified references |
-| [handoff.md](handoff.md) | current state, version history, all decisions D1-D68 with the PI's reasons |
+| [handoff.md](handoff.md) | current state, version history, all decisions D1-D71 with the PI's reasons |
 | [regulatory/](regulatory/README.md) | development rules, intended purpose, requirements, risk log, QC limits, measurement change log |
 | [study_questions.md](study_questions.md) | questions a validation study must answer (groups A-H), with references |
 | [it_design.md](it_design.md) | IT design simulations (trial count, priors) |

@@ -149,6 +149,10 @@ export const DEFAULTS = Object.freeze({
   tojLapseMax: 0.06,  // estimate: lapse marginalised over 0, tojLapseStep, ..., tojLapseMax
   tojLapseStep: 0.01,
   tojMinFit: 20,      // fewer valid trials -> no result shown
+  // 0.1.62 (D69, Barna 2026-12-24 "Yes, add these to the app"): pacing of the brief-target tests (IT, TOJ).
+  bar: 1,             // neutral grey progress bar, always visible during the test (0.1.64), share of trials done, never right/wrong; 0 = trial number
+  breaks: 2,          // self-paced breaks per run, cutting it into equal parts (80 trials: after 27 and 53); 0 = none
+  breakReadyMs: 1000, // fixation mark alone after a break, before the next trial starts
   timeout: 10000,   // ms, stimulus cap per trial
   fixation: 500,    // ms, fixation cross before each stimulus
   iti: 500,         // ms, blank after each response
@@ -214,6 +218,8 @@ export function readConfig(search = (typeof location !== 'undefined' ? location.
     throw new Error('invalid Bayesian placement parameters in URL');
   }
   if (!(Number.isInteger(cfg.demo) && cfg.demo >= 0 && cfg.demo <= 10)) throw new Error('invalid demo count in URL');
+  const whole = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi;
+  if (!((cfg.bar === 0 || cfg.bar === 1) && whole(cfg.breaks, 10) && cfg.breakReadyMs >= 0)) throw new Error('invalid progress bar or break parameters in URL');
   if (cfg.test !== 0 && cfg.test !== 1 && cfg.test !== 2) throw new Error(`unknown test ${cfg.test}`);
   const int = v => Number.isInteger(v);
   if (cfg.test === 2 && !(cfg.tojWarmup >= 0 && cfg.tojTrials >= 1 && int(cfg.tojWarmFrames) && cfg.tojWarmFrames >= 1
