@@ -140,8 +140,13 @@ should fix them (for example, phone held at a comfortable reading distance, abou
    very briefly and is then covered by a pattern; tap the left half of the screen if the left line was longer, the
    right half if the right line was longer; take your time; if unsure, guess. The screen states the number of trials
    and the approximate duration. Two buttons: **Start** (test at once) and **Practice first** (Section 13).
-4. **Test**: 80 trials (Section 11). A small trial counter is shown only in the blank interval between trials.
-5. **Result screen** (Section 15) with upload and, for administrators, download buttons.
+4. **Test**: 80 trials (Section 11). A neutral grey progress bar at the top edge is visible during the whole test
+   (0.1.64, D71; 0.1.62-0.1.63: only between trials; before: a trial number). Its length changes only at the start of
+   the blank after an answer, never while a figure or mask is shown. It shows the share of trials done and nothing about right or wrong answers.
+   Two self-paced breaks, after 27 and 53 finished trials, cut the run into three parts. The break screen has no
+   countdown; after "Continue" the fixation mark is shown alone for 1 s before the next trial.
+5. **Thank-you screen** (0.1.62): the same words whatever the result. Only a failed quality check adds a request to repeat the run.
+6. **Result screen** (Section 15) with upload and, for administrators, download buttons.
 
 If the app is hidden (phone call, home button) or the refresh rate changes during the run, the run pauses; "Resume"
 repeats the display check and continues with the remaining trials. The interrupted trial is shown again later.
@@ -152,9 +157,9 @@ repeats the display check and continues with the remaining trials. The interrupt
 |---|---|---|
 | Fixation | 1000 ms (`itFixation`) | bull's-eye fixation mark in the centre; answer buttons become active (black) |
 | Target | N display frames, N = 1-30 in the main trials (16.7-500 ms at 60 Hz) | figure + fixation mark |
-| Mask | 500 ms (`itMaskMs`) | solid black rectangle over the whole figure (0.1.61) + fixation mark |
+| Mask | 500 ms (`itMaskMs`) | random line pieces over the whole figure (0.1.65) + fixation mark |
 | Answer | untimed (time-out 30 s, `itTimeout`) | fixation mark only; answers accepted from mask onset |
-| Inter-trial interval | 500 ms (`iti`) | fixation mark only; chosen button stays blue; trial counter shown |
+| Inter-trial interval | 500 ms (`iti`) | fixation mark only; chosen button stays blue; the progress bar grows |
 
 A trial lasts about 3.5 s on average. The figure, mask and fixation mark are drawn on one full-screen canvas,
 centred. The fixation mark stays on screen during the whole trial (Section 7).
@@ -238,7 +243,20 @@ available).
 
 ## 8. Backward mask
 
-**Since 0.1.61 (D68, default `itMask` = 3): solid black rectangle.** The rectangle of the 0.1.59 check patch (36 x
+**Since 0.1.65 (D72, default `itMask` = 4): random line pieces (pattern mask).** Inside the same 36 x 37.5 mm
+rectangle: black bars of the figure's line width (3 mm), each 5-14 mm long (uniform), at a random angle (0-180 deg,
+uniform), centres uniform over the rectangle grown by 6 mm (so the edges are as dense as the middle), clipped to the
+rectangle; summed bar area 0.8 x the area, i.e. about 55% black after overlaps. A new pattern after every figure,
+seeded per mask number in the run (reproducible), same on every frame of one mask, independent of the answer; white
+ring around the bull's-eye. Rationale: a pattern mask made of the target's own features (same width, all
+orientations) breaks up the figure's shape, which a uniform field does not; no part is tied to a leg, so nothing
+continues the short leg (the 0.1.60 problem); a trace of the figure seen in a white gap looks like one more piece.
+Why it was needed: with the 0.1.61 solid rectangle the developer was at the 1-frame floor (67/68 correct at one frame
+on the S22); the solid rectangle hides but does not disrupt the figure. No direct comparison with
+the earlier masks is planned (D75, PI 2026-12-29), so results with this mask are not pooled with results from them.
+Random pieces can by chance form letter-like shapes; they change every trial.
+
+**0.1.61 (D68, `itMask` = 3): solid black rectangle.** The rectangle of the 0.1.59 check patch (36 x
 37.5 mm at the default sizes, covering both lines, the cross bar and a 2 mm margin) filled in solid black, with a white
 ring keeping the bull's-eye visible. It has no line-shaped part, so neither leg appears to continue or grow, and no
 white gaps through which the line's trace (or slow LCD pixels) could show; it is identical whichever leg was longer.
@@ -484,6 +502,8 @@ Each run produces two CSV files, named `wwit_<participant ID>_<phone ID>_<start 
 
 Wagon-wheel columns (`speed_*`, `v50_*`, ...) are empty in IT runs.
 
+Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
+
 **Frames file**: one row per display frame of every trial (`t_ms`, `interval_ms`), for independent timing checks.
 
 **Storage and upload.** Runs are stored in the phone's browser. After the run the participant presses **Upload**,
@@ -517,7 +537,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itLineMm` | 3 | line width, mm |
 | `itShape` / `itTiltDeg` | 1 / 12 | diverging lines, outward tilt in degrees (0 = parallel Pi) |
 | `itFix` | 1 | bull's-eye for the whole trial (0 = small cross before the target only) |
-| `itMask` | 3 | backward mask: 3 = solid black rectangle (0.1.61); 1 = random check patch (0.1.59); 0 = two lightning bars (<= 0.1.58) |
+| `itMask` | 4 | backward mask: 4 = random line pieces (0.1.65); 3 = solid black rectangle (0.1.61); 1 = random check patch (0.1.59); 0 = two lightning bars (<= 0.1.58) |
 | `itFixation` | 1000 | fixation, ms |
 | `itMaskMs` | 500 | mask, ms |
 | `itTimeout` | 30000 | answer time-out, ms |
@@ -533,6 +553,8 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itLapseMax`, `itLapseStep` | 0.06, 0.01 | lapse grid for the estimate |
 | `itMinFit` | 20 | minimum valid trials for a result |
 | `itPractice`, `itPracticeStart`, `itPracticeEnd`, `itPracticeFeedbackMs` | 6, 90, 24, 2500 | practice round |
+| `bar` | 1 | progress bar during the whole test; 0 = trial number (<= 0.1.61) |
+| `breaks`, `breakReadyMs` | 2, 1000 | self-paced breaks per run; fixation alone after a break, ms |
 | `targetHz`, `minHz`, `maxHz` | 60, 55, 65 | required refresh rate |
 | `maxRepeats`, `maxExtra` | 2, 25 | repeats of invalid trials per trial / per run |
 | `lang` | (phone) | en, sv, nb, da, hu |
@@ -579,7 +601,12 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.67 | 2026-12-29 | 0.1.64, 0.1.65 and 0.1.66 combined: line-piece mask, progress bar, breaks, OS/browser columns; live | D74, D75 |
 | 0.1.66 | 2026-12-26 | OS and full browser version in the CSV (measurement unchanged) | D73 |
+| 0.1.65 | 2026-12-25 | IT mask = random line pieces (solid rectangle left the developer at the 1-frame floor) | D72 |
+| 0.1.64 | 2026-12-25 | progress bar visible during the whole test (preview) | D71 |
+| 0.1.63 | 2026-12-25 | repeat schedule of 0.1.62 removed (preview) | D70 |
+| 0.1.62 | 2026-12-24 | progress bar, 2 breaks, thank-you screen, schedule of 3 runs on 3 days (preview) | D69 |
 | 0.1.61 | 2026-12-22 | IT mask = solid black rectangle (checks ~2x easier on iPhones; 0.1.60 leg strips gave a motion cue) | D68 |
 | 0.1.59 | 2026-12-21 | IT mask = random check patch (lightning bars could be read as SS runes) | D66 |
 

@@ -5,7 +5,12 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.67 | 2026-12-29 | D74, D75 | first live version with D69-D72: 0.1.64 + 0.1.65 + 0.1.66 in one build; nothing new | yes (stimulus D72, pacing D69/D71, vs live 0.1.66) |
 | 0.1.66 | 2026-12-26 | D73 | OS version and full browser version recorded in the CSV | no (recording only) |
+| 0.1.65 | 2026-12-25 | D72 | IT mask: random line pieces of the figure's line width (pattern mask; was solid rectangle) | yes (stimulus) |
+| 0.1.64 | 2026-12-25 | D71 | (preview) progress bar on screen during the whole trial (static while figure and mask are shown) | possible (extra static element) |
+| 0.1.63 | 2026-12-25 | D70 | (preview) repeat schedule of 0.1.62 removed; breaks, progress bar and thank-you screen kept | no (vs 0.1.62) |
+| 0.1.62 | 2026-12-24 | D69 | (preview) 2 self-paced breaks per run; progress bar instead of the trial number; thank-you screen; schedule of 3 runs on 3 days | possible (fatigue, attention) |
 | 0.1.61 | 2026-12-22 | D68 | IT mask: one solid black rectangle over the whole figure (was check patch) | yes (stimulus) |
 | 0.1.60 | 2026-12-22 | D67 | (preview only, rejected) check patch + solid strips over both legs: short leg appeared to grow | yes (stimulus) |
 | 0.1.59 | 2026-12-21 | D66 | IT backward mask: random check patch over the whole figure (was two lightning bars) | yes (stimulus) |

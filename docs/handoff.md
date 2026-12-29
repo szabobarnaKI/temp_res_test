@@ -1,8 +1,23 @@
 # wwit web app handoff
+0.1.67 (D74, D75) DEPLOYED to web-app + main 2026-12-29 (Barna: "Push those settings as default"; branch combined-test;
+thread "Combine newest features into test link") = 0.1.66 + progress-breaks (0.1.64) + line-mask (0.1.65), nothing else
+new. Default IT mask = random line pieces. Both source branches are contained in main. Next free 0.1.68, D76.
 0.1.66 (D73) DEPLOYED to web-app + main 2026-12-26 (Barna card "Deploy 0.1.66 now"; branch os-version, from 0.1.61) (2026-12-26, thread "Add automatic phone timing
 report"): CSV columns os_version, browser_version (js/screensize.js detectVersions). Measurement unchanged. Phone timing
 report itself = GitHub Action in wwit-data (its README). Unmerged: 0.1.62-0.1.64 progress-breaks, 0.1.65 line-mask.
 Next free 0.1.67, D74.
+0.1.65 (D72) on branch line-mask (from main 0.1.61), NOT deployed (2026-12-25, thread "Correct inspection time scores
+for response bias"): IT mask itMask 4 (default) = random line pieces (3 mm wide, 5-14 mm, angles 0-180, ~55% black,
+seeded per mask) in the patch rectangle. Reason: Barna's 0.1.62 square run 67/68 correct at 1 frame ("the black square
+makes it easy"; "Find another mask"). D69-D71 / 0.1.62-0.1.64 = branch progress-breaks (other thread); merge both
+before deploying. npm test 81/81. Next free 0.1.66, D73.
+0.1.64 (D71) PREVIEW ONLY, live stays 0.1.61 (2026-12-25, same thread and branch) = 0.1.63 with the progress bar on
+screen during the whole test, not only between trials. Next free 0.1.65, D72.
+0.1.63 (D70) preview only, replaced by 0.1.64 (2026-12-25, thread "Add progress bar, breaks, repeat schedule"; branch
+progress-breaks, preview/progress-breaks/) = 0.1.62 without the repeat schedule: neutral progress bar, 2 breaks per run
+(js/pacing.js), thank-you screen. Known, older than this change: the result screen WITH the quality-fail notice
+overflows by a few px (hu at 740x360; all languages at 568x320).
+0.1.62 (D69, 2026-12-24, preview only, replaced by 0.1.63) = the same plus a schedule of 3 runs on 3 days.
 0.1.61 (D68) DEPLOYED to web-app + main 2026-12-22 18:45 UTC (Barna card "Go live now"; branch square-mask) (2026-12-22, thread "Correct inspection time scores for response bias"):
 IT mask itMask 3 (default) = solid black rectangle over the whole figure (same outline as the 0.1.59 check patch).
 0.1.60 (D67, branch solid-mask, preview only) = checks + solid strips over both legs: REJECTED by Barna (short leg
@@ -97,6 +112,29 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D75 2026-12-29 (Barna after testing 0.1.67 on the S22: "No direct comparison is needed to the previous masks, use the
+  one I most recently tested as the default. The other features I tested were also fine. Push those settings as
+  default."): 0.1.67 goes live with itMask 4, progress bar and breaks. The planned ABBA runs against ?itMask=0 are
+  dropped; results are not pooled with earlier masks.
+- D74 2026-12-29 (Barna: "Provide a new link to test inspection time with the newest mask, progress bar, pauses and
+  error reporting features"; 0.1.67): one build with 0.1.64, 0.1.65 and 0.1.66, as a preview; live unchanged.
+- D72 2026-12-25 (Barna: "Find another mask", after the solid square left him at the 1-frame floor): IT mask 4 =
+  random line pieces of the line width (pattern mask), default on branch line-mask. Uniform mask hides but does not
+  disrupt the figure; pieces share the figure's features, none is tied to a leg (no growth cue), a trace in a gap
+  looks like another piece.
+- D71 2026-12-25 (Barna: "Make the progress bar visible all time during the test"; 0.1.64): the bar stays on screen in
+  every phase of a trial (top edge, clear of the figure and mask). Its length changes only at the start of the blank
+  after an answer, so nothing moves while a figure or mask is shown. Not shown in the demo or the practice.
+- D70 2026-12-25 (Barna after trying 0.1.62: "The scheduler is only disturbing, remove it"; 0.1.63): repeat schedule
+  removed completely (js/plan.js, texts, settings planRuns/planGapDays, CSV run_no/plan_run/prev_run_h). Do not add it
+  back. Progress bar, breaks and thank-you screen stay. Repeat runs are still told apart by ID, phone and start time.
+- D69 2026-12-24 (Barna: "Yes, add these to the app", to the offer of a neutral progress bar, planned breaks, a
+  thank-you screen and a fixed schedule of 2-3 runs per person as a preview; 0.1.62). Defaults chosen by Claude, open to
+  Barna: bar grey, only in the blank between trials (replaces the trial number), same for right and wrong answers;
+  2 breaks (after 27 and 53 of 80 trials), self-paced, no countdown, then 1 s of fixation; 3 runs, each on a later
+  calendar day than the last counted one; the plan is shown, never enforced. A run that fails QC does not count and
+  may be repeated at once; other early runs are "extra". The plan is kept on the phone per participant ID, test and app
+  address. Trial count unchanged (D61). No points, themes, sounds or countdowns. ?bar=0&breaks=0 = the 0.1.61 run.
 - D68 2026-12-22 (Barna on 0.1.60: "adds a motion signal on the shorter arm (getting longer) ... Even a black solid
   square would work"): IT mask 3 = one solid black rectangle (check-patch outline), default; no line-shaped parts, no
   white gaps. itMask 2 is not used in code (it was the 0.1.60 preview).

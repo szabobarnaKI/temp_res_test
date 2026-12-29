@@ -8,6 +8,12 @@ export const LANGS = ['en', 'sv', 'nb', 'da', 'hu'];
 
 const S = {
   en: {
+    // 0.1.62 (D69): breaks, thank-you screen
+    breakTitle: 'Short break',
+    breakMsg: 'Part {i} of {n} is finished. Rest your eyes for a moment. Continue when you are ready.',
+    breaksN: 'Short breaks on the way: {b}.',
+    thanksTitle: 'Thank you!',
+    thanksMsg: 'The test is finished. On the next screen you can upload this run.',
     researchOnly: 'For research use only. Not for diagnosis.',   // 0.1.57 (D64)
     qcFail: 'Quality check failed: this result may not be reliable. Please repeat the test.',
     title: 'Temporal Resolution Test',
@@ -137,6 +143,12 @@ const S = {
     language: 'Language',
   },
   sv: {
+    // 0.1.62 (D69): breaks, thank-you screen
+    breakTitle: 'Kort paus',
+    breakMsg: 'Del {i} av {n} är klar. Vila ögonen en stund. Fortsätt när du är redo.',
+    breaksN: 'Korta pauser under testet: {b}.',
+    thanksTitle: 'Tack!',
+    thanksMsg: 'Testet är klart. På nästa skärm kan du ladda upp testet.',
     researchOnly: 'Endast för forskningsändamål. Inte för diagnostik.',   // 0.1.57 (D64)
     qcFail: 'Kvalitetskontrollen underkändes: resultatet är kanske inte tillförlitligt. Gör om testet.',
     title: 'Test av tidsupplösning',
@@ -266,6 +278,12 @@ const S = {
     language: 'Språk',
   },
   nb: {
+    // 0.1.62 (D69): breaks, thank-you screen
+    breakTitle: 'Kort pause',
+    breakMsg: 'Del {i} av {n} er ferdig. Hvil øynene litt. Fortsett når du er klar.',
+    breaksN: 'Korte pauser underveis: {b}.',
+    thanksTitle: 'Takk!',
+    thanksMsg: 'Testen er ferdig. På neste skjerm kan du laste opp testen.',
     researchOnly: 'Kun til forskningsformål. Ikke til diagnostikk.',   // 0.1.57 (D64)
     qcFail: 'Kvalitetskontrollen feilet: resultatet er kanskje ikke pålitelig. Ta testen på nytt.',
     title: 'Test av tidsoppløsning',
@@ -395,6 +413,12 @@ const S = {
     language: 'Språk',
   },
   da: {
+    // 0.1.62 (D69): breaks, thank-you screen
+    breakTitle: 'Kort pause',
+    breakMsg: 'Del {i} af {n} er færdig. Hvil øjnene lidt. Fortsæt, når du er klar.',
+    breaksN: 'Korte pauser undervejs: {b}.',
+    thanksTitle: 'Tak!',
+    thanksMsg: 'Testen er færdig. På næste skærm kan du uploade testen.',
     researchOnly: 'Kun til forskningsbrug. Ikke til diagnostik.',   // 0.1.57 (D64)
     qcFail: 'Kvalitetskontrollen fejlede: resultatet er måske ikke pålideligt. Tag testen igen.',
     title: 'Test af tidsopløsning',
@@ -524,6 +548,12 @@ const S = {
     language: 'Sprog',
   },
   hu: {
+    // 0.1.62 (D69): breaks, thank-you screen
+    breakTitle: 'Rövid szünet',
+    breakMsg: '{n} részből {i} kész. Pihentesse egy kicsit a szemét. Folytassa, amikor készen áll.',
+    breaksN: 'Rövid szünetek közben: {b}.',
+    thanksTitle: 'Köszönjük!',
+    thanksMsg: 'A teszt véget ért. A következő képernyőn feltöltheti az eredményt.',
     researchOnly: 'Csak kutatási célra. Diagnózisra nem használható.',   // 0.1.57 (D64)
     qcFail: 'A minőségellenőrzés sikertelen: az eredmény nem biztos, hogy megbízható. Kérjük, ismételje meg a tesztet.',
     title: 'Időbeli felbontás teszt',

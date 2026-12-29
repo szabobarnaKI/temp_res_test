@@ -40,6 +40,8 @@ export const TRIAL_COLS = [
   'qc_incomplete_n', 'qc_easy_n', 'qc_easy_errors', 'qc_left_share', 'qc_median_hz',
   // 0.1.66 (D73) real OS and full browser version (Android; Chrome's user_agent hides both), blank on iPhone
   'os_version', 'browser_version',
+  // 0.1.62 (D69): length of the break just before this trial (empty = no break)
+  'break_before_ms',
 ];
 
 /** Fit columns are in deg/frame (fit.units 'dpf', 0.1.17). Primary since 0.1.17: speed_dpf, v50_dpf and its CI. */
@@ -75,6 +77,7 @@ export function trialRows(meta, attempts, fit) {
     qc_max_off_frames: q.maxOffFrames, qc_incomplete_n: q.incompleteN, qc_easy_n: q.easyN, qc_easy_errors: q.easyErrors,
     qc_left_share: q.leftShare, qc_median_hz: q.medianHz,
     os_version: meta.osVersion, browser_version: meta.browserVersion,
+    break_before_ms: a.breakBeforeMs,
     session_id: meta.sessionId, user_id: meta.userId, device_id: meta.deviceId, app_version: meta.appVersion,
     started_at: meta.startedAt, protocol: meta.protocol, seed: meta.seed, calib_hz: meta.calibHz,
     screen_w: meta.screenW, screen_h: meta.screenH, dpr: meta.dpr, user_agent: meta.userAgent,
