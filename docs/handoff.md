@@ -1,21 +1,30 @@
 # temp_res_test web app handoff
+**CURRENT (2026-12-29): live 0.1.67. Next free version 0.1.68, next free decision D77. Older "next free" notes below are history.**
+**NEXT STEPS, in the order Barna approved 2026-12-29 (D76). No app change before step 1 is done.**
+1. When the 2026-12-30 runs (0.1.67, same settings) are in: the side-preference analysis with the fixed method, unchanged.
+   Private repository wwit-data: `python3 -I analysis/side_correction/side_correction.py runs --from 2026-12-30`, then
+   without `--from` for all runs together. Method and expectations: `analysis/side_correction/method.md` there.
+2. Preview with EQUAL-LINE trials, both kinds: both lines long and both lines short (not built yet; see D76).
+3. Separately, after step 2: preview with a centre marker that shrinks or pulses just before the figure (guides the gaze).
+   Not in the same build as step 2, so that each effect can be told apart.
+Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
 (relative paths; still 0.1.67). Unchanged: wwit-data, the wwit-upload Worker, CSV names, storage keys on phones.
 0.1.67 (D74, D75) DEPLOYED to web-app + main 2026-12-29 (Barna: "Push those settings as default"; branch combined-test;
 thread "Combine newest features into test link") = 0.1.66 + progress-breaks (0.1.64) + line-mask (0.1.65), nothing else
-new. Default IT mask = random line pieces. Both source branches are contained in main. Next free 0.1.68, D76.
+new. Default IT mask = random line pieces. Both source branches are contained in main. (Next free at that time: 0.1.68, D76.)
 0.1.66 (D73) DEPLOYED to web-app + main 2026-12-26 (Barna card "Deploy 0.1.66 now"; branch os-version, from 0.1.61) (2026-12-26, thread "Add automatic phone timing
 report"): CSV columns os_version, browser_version (js/screensize.js detectVersions). Measurement unchanged. Phone timing
 report itself = GitHub Action in wwit-data (its README). Unmerged: 0.1.62-0.1.64 progress-breaks, 0.1.65 line-mask.
-Next free 0.1.67, D74.
+(Next free at that time: 0.1.67, D74.)
 0.1.65 (D72) on branch line-mask (from main 0.1.61), NOT deployed (2026-12-25, thread "Correct inspection time scores
 for response bias"): IT mask itMask 4 (default) = random line pieces (3 mm wide, 5-14 mm, angles 0-180, ~55% black,
 seeded per mask) in the patch rectangle. Reason: Barna's 0.1.62 square run 67/68 correct at 1 frame ("the black square
 makes it easy"; "Find another mask"). D69-D71 / 0.1.62-0.1.64 = branch progress-breaks (other thread); merge both
-before deploying. npm test 81/81. Next free 0.1.66, D73.
+before deploying. npm test 81/81. (Next free at that time: 0.1.66, D73.)
 0.1.64 (D71) PREVIEW ONLY, live stays 0.1.61 (2026-12-25, same thread and branch) = 0.1.63 with the progress bar on
-screen during the whole test, not only between trials. Next free 0.1.65, D72.
+screen during the whole test, not only between trials. (Next free at that time: 0.1.65, D72.)
 0.1.63 (D70) preview only, replaced by 0.1.64 (2026-12-25, thread "Add progress bar, breaks, repeat schedule"; branch
 progress-breaks, preview/progress-breaks/) = 0.1.62 without the repeat schedule: neutral progress bar, 2 breaks per run
 (js/pacing.js), thank-you screen. Known, older than this change: the result screen WITH the quality-fail notice
@@ -24,22 +33,22 @@ overflows by a few px (hu at 740x360; all languages at 568x320).
 0.1.61 (D68) DEPLOYED to web-app + main 2026-12-22 18:45 UTC (Barna card "Go live now"; branch square-mask) (2026-12-22, thread "Correct inspection time scores for response bias"):
 IT mask itMask 3 (default) = solid black rectangle over the whole figure (same outline as the 0.1.59 check patch).
 0.1.60 (D67, branch solid-mask, preview only) = checks + solid strips over both legs: REJECTED by Barna (short leg
-appears to grow). Dev helper tools/render_it_mask.html?itMask=N. npm test 80/80. Next free 0.1.62, D69.
+appears to grow). Dev helper tools/render_it_mask.html?itMask=N. npm test 80/80. (Next free at that time: 0.1.62, D69.)
 0.1.59 (D66) DEPLOYED to web-app + main 2026-12-21 20:07 UTC (Barna card "Deploy 0.1.59 live now"; branch noise-mask) (2026-12-21, thread "Check inspection time symbol for cultural meanings"):
 IT backward mask = random black/white check patch over the whole figure (itMask 1); the lightning bars (itMask 0) can be
 read as SS runes. No preview was published. Needs re-pilot (not pooled with
-<= 0.1.58). npm test 79/79. Next free 0.1.60, D67.
+<= 0.1.58). npm test 79/79. (Next free at that time: 0.1.60, D67.)
 STANDING RULES (Barna 2026-12-18, D64): every change follows docs/regulatory/README.md (diagnostic readiness:
 build hash stamp, change log, REQ + test, risk log, QC never weaker, frozen releases for studies, no diagnostic claims).
 0.1.58 (D65) DEPLOYED to web-app + main 2026-12-21 15:26 UTC (Barna card "Deploy 0.1.58 now"; branch it-side-balance) (2026-12-21, thread "Correct inspection time scores for response
 bias"): IT long side balanced at every duration (per-frame-count left/right pair; new pair opens with the side that is
-behind over the run; ?itSideBalance=0 = old run-level pairs). Next free 0.1.59, D66.
+behind over the run; ?itSideBalance=0 = old run-level pairs). (Next free at that time: 0.1.59, D66.)
 HANDBOOK (Barna 2026-12-19): docs/handbook.md is the entry document for newcomers; update it with EVERY app change (rule 11).
 0.1.57 DEPLOYED to web-app + main 2026-12-19 01:10 UTC (Barna card "Deploy 0.1.57 now"; thread "Prepare app for diagnostic use"): build fingerprint js/build.js
 (tools/stamp_build.mjs; npm test fails when stale), CSV build_hash/url_overrides/run_valid/qc_* columns, run QC
 js/qc.js (QC_VERSION 1, docs/regulatory/qc_limits.md), "For research use only" label, fail notice on the result
 screen, tools/publish_release.sh (frozen release/<version>/ + tag). Based on main 0.1.55; 0.1.56 = branch qr-session.
-npm test 77/77; headless start + result (fail notice) OK. Next free 0.1.58, D65.
+npm test 77/77; headless start + result (fail notice) OK. (Next free at that time: 0.1.58, D65.)
 MAIN UPDATE (2026-12-18, Barna: "Include its changes in main" after testing the 0.1.54 preview): main = 0.1.55 =
 0.1.54 (IT easy trials 13 -> 6: itWarmup 2, itTrials 78, itEasyEvery 16, total 80; D61) + hand demo before the
 practice and round-start captions (D62, branch hand-demo). Deployed to web-app + main.
@@ -115,6 +124,23 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D76 2026-12-29 (Barna: correction "solely based on the same run's data, without pooling with earlier measurements";
+  "Introduce the equal lines after tomorrow's runs"; yes to the order in NEXT STEPS). SIDE PREFERENCE. Some testers are
+  much more often right when the longer line is on one side. Calculation only so far, scoring unchanged.
+  Method (fixed before the 12-30 runs): the app's own model, grids and priors plus one number c per run,
+  P(right | side s) = lapse + (1 - 2 lapse) Phi(s z(p0) + c), c uniform on -2..2; c = 0 is exactly the app model.
+  Findings from simulation with the app's own placement: without a preference the correction changes IT by about -2%;
+  with a clear preference (c about 0.6) 80 trials are too few to measure c well, so the corrected IT is about 15% too
+  low (app about 5% too high) and varies more from run to run. Letting c change with the frame count (separate values
+  or a smooth curve) does not help single runs. Recommendation, not yet decided by Barna: keep the app's score and
+  report the preference as a flag.
+  Open question: the same data can come from answering (a favourite side) or from seeing (gaze usually a little to one
+  side of the marker, phone held off-centre, one side seen less well). One run cannot separate them.
+  Equal-line trials: any lean there cannot come from a length difference. A lean only with both lines LONG points to
+  gaze or seeing; a similar lean with both SHORT points to preference (a line that only looks longer could do the same).
+  To settle when building: number of trials, durations, that they have no right answer and so stay out of the IT fit,
+  Psi placement and the easy-trial and side checks in js/qc.js; CSV marking; REQ, tests, risk and change log.
+  Considered, not planned: figure shifted left or right of the marker, naming a symbol at the centre, camera eye tracking.
 - D75 2026-12-29 (Barna after testing 0.1.67 on the S22: "No direct comparison is needed to the previous masks, use the
   one I most recently tested as the default. The other features I tested were also fine. Push those settings as
   default."): 0.1.67 goes live with itMask 4, progress bar and breaks. The planned ABBA runs against ?itMask=0 are

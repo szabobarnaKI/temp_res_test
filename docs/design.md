@@ -569,9 +569,11 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 - **Phone models.** Physical size is exact only for models in the tables; Android models used in a study must be
   added (`ANDROID_PPI` in `js/screensize.js`).
 - **Viewing distance and lighting** are not controlled by the app and must be fixed by the study protocol.
-- **Side bias.** Some participants prefer one answer when unsure. The 2AFC model assumes no bias; a bias shifts the
-  estimate only a little in the pilot data, but a model with a side criterion may be worth reporting as a sensitivity
-  analysis. Since 0.1.58 the sides are balanced at every duration, so a bias falls equally on both sides at each
+- **Side bias.** Some participants prefer one answer when unsure. The 2AFC model assumes no bias; a weak bias
+  shifts the estimate only a little, a strong one more. A correction from the same run's data (one side term c) is under
+  evaluation (D76 in `docs/handoff.md`): in simulation it overshoots and makes repeats less alike at 80 trials. A side
+  difference can also come from seeing (gaze off the marker), not only from answering; equal-line trials are planned to
+  separate the two. Since 0.1.58 the sides are balanced at every duration, so a bias falls equally on both sides at each
   duration and per-side or bias-term re-scoring (signal detection d' and criterion c) is not distorted by an uneven
   side mix.
 - **Floor in young fast observers.** With a 25 mm short line young adults are off the floor, but the fastest may

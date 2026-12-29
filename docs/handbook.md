@@ -160,6 +160,14 @@ shown to the PI as previews before it goes to `main`.
 
 ## 6. Development workflow
 
+**Access a successor needs from the PI** (everything runs in the PI's own accounts):
+- GitHub: write access to `szabobarnaKI/temp_res_test` (app; its `main` branch is the live page) and to the private
+  `szabobarnaKI/wwit-data` (runs, analyses, automatic phone timing report).
+- Cloudflare: the Worker `wwit-upload`, which receives the uploads. It holds a GitHub token **with an expiry date**:
+  uploads stop when it expires. Renewal: steps 2 and 3c of
+  [../tools/upload-worker/SETUP.md](../tools/upload-worker/SETUP.md).
+- Two private Claude Docs: the review of alternatives (Section 2) and the diagnostic gap analysis (Section 10).
+
 1. **Before any change** read [regulatory/README.md](regulatory/README.md) (11 standing rules) and the top of
    [handoff.md](handoff.md) (current versions, next free version and decision number).
 2. Work on a topic branch; bump `APP_VERSION` in `js/config.js`; record the decision as `D<n>` in `handoff.md`.
@@ -173,7 +181,7 @@ shown to the PI as previews before it goes to `main`.
 8. **Study data** only from a frozen release: `sh tools/publish_release.sh <version>` (folder `release/<version>/`,
    tag `v<version>`). The root URL changes and is for development.
 9. **Privacy:** never put participant names, tester data or health data in this public repository; analyses of
-   pilot runs live in the private data repository or the PI's project files.
+   pilot runs live in `analysis/` in the private repository `szabobarnaKI/wwit-data`.
 
 Local run: `python3 -m http.server` in the repo root and open `http://localhost:8000/` (camera/QR and full screen
 need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags), `?admin=1` (downloads),
@@ -181,15 +189,15 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 ## 7. Current state and pilot findings
 
-State on 2026-12-19 (details and dates: top of [handoff.md](handoff.md)):
+State on 2026-12-29 (details and dates: top of [handoff.md](handoff.md)):
 
-- **Live (`main` = `web-app`): 0.1.67** (IT mask = random line pieces, progress bar, 2 breaks, thank-you screen; D69-D72, D74; not pooled with earlier versions). Before it **0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; needs ABBA bridging vs `?itMask=0`). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
+- **Live (`main` = `web-app`): 0.1.67** (IT mask = random line pieces, progress bar, 2 breaks, thank-you screen; D69-D72, D74; not pooled with earlier versions). Before it **0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; replaced in 0.1.67). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
   (0.1.55, D62), build hash + run QC + research-use label (0.1.57, D64). TOJ at 80 trials with the one-parameter
   curve (0.1.52-0.1.53, D59-D60).
 - **On branches, not live:** 0.1.60 leg-strip
   mask (`solid-mask`, D67, rejected: motion cue);
   0.1.56 QR session codes (`qr-session`); 0.1.28 calibrated CI for the wheel
-  (`ci-calibration`); 0.1.33/0.1.34 brief/dim grating (`grating-stimulus`). Next free version 0.1.68, next decision D76.
+  (`ci-calibration`); 0.1.33/0.1.34 brief/dim grating (`grating-stimulus`). Next free version 0.1.68, next decision D77.
 - **Pilot evidence so far (development only, not study evidence):**
   - IT: a young developer is off the 1-frame floor only with the 25 mm short line (about 2 frames at first, close to
     1 frame after practice, i.e. a practice effect); first older testers were clearly slower and well inside the
@@ -198,7 +206,8 @@ State on 2026-12-19 (details and dates: top of [handoff.md](handoff.md)):
   - TOJ: the young developer is at the 1-frame floor in both onset and offset variants; older testers' repeats
     varied widely, so TOJ is currently **less repeatable than IT**; that is why it went back to 80 trials.
   - Phones: Galaxy S22 (OLED) frame-exact; iPhones (375 x 667 CSS px) 0-2 off-by-one trials per run.
-  - Raw runs: `szabobarnaKI/wwit-data` (private). Pilot analyses are kept privately by the PI; ask for access.
+  - Raw runs: `szabobarnaKI/wwit-data` (private). Pilot analyses and their scripts: `analysis/` in the same
+    repository (start with its README). Ask the PI for access.
 - **Main goal set by the PI: reproducibility.** The IT slope must come from the current run only, never fixed from
   pooled data (D61). The trial count will be chosen after 2-3 runs from more people, by cutting real 80-trial runs to
   40/60/80 trials (Psi is nested, so a cut run equals a real shorter run).
@@ -222,7 +231,7 @@ State on 2026-12-19 (details and dates: top of [handoff.md](handoff.md)):
 **C. Psychometric studies (in order; full list with rationale in [study_questions.md](study_questions.md)).**
 1. **Test-retest reliability**: same day and 1-2 weeks apart, same phone; ICC (Koo & Li 2016), SEM, smallest
    detectable change, practice effect across sessions; check whether the credible interval reflects real spread.
-2. **Trial count**: from those runs, cut to 40/60/80 trials (`it_trial_count_sim/trunc.py` in the PI's analysis files).
+2. **Trial count**: from those runs, cut to 40/60/80 trials (`analysis/it_trial_count_sim/trunc.py` in `wwit-data`).
 3. **Device effects**: same people on 2-3 phone models (OLED vs LCD), brightness, viewing distance.
 4. **Age norms** in healthy adults, by decade, on the frozen version.
 5. **Known-groups validity**: heart failure (by severity, e.g. NYHA class) vs age-matched controls.
@@ -244,10 +253,14 @@ Near term (open items from [handoff.md](handoff.md) and the PI's decisions):
    Worker holding the GreenLight credentials, plus a `greenlight-<study>` entry in `UPLOAD_TARGETS` (waiting for the
    GreenLight import API specification).
 5. Timing check with photodiode or slow-motion video on the S22 and an iPhone; ruler check of size.
-6. Side bias: sides now balanced at every duration (0.1.58, D65, live). Re-scoring of all pilot IT runs
-   (bias-term fit, per-side fits, d' and criterion c; private analysis in project files) found clear biases in the
-   older testers; corrected scores were less repeatable, so the PI has not yet chosen whether to add c as a
-   secondary output or quality flag (design.md Section 19).
+6. **Side preference (current work, D76).** Sides are balanced at every duration (0.1.58, D65), but some testers still
+   do much better when the longer line is on one side. Order agreed with the PI on 2026-12-29:
+   a. analyse the runs of 2026-12-30 with the per-run correction whose method was fixed beforehand (constant c, own
+      run's data only, no app change until then);
+   b. preview with equal-line trials (both long, both short) to separate a favourite side from unequal seeing;
+   c. separately, a centre marker that pulses just before the figure, to guide the gaze.
+   So far the corrected scores were less repeatable in simulation, so the advice is to keep the score and report the
+   preference as a flag; the PI has not decided this. Reasoning: D76 in [handoff.md](handoff.md).
 7. Clean up old preview folders under `preview/` once they are no longer needed.
 8. Mask: 0.1.59 checks ~2x easier than the bars on iPhones; 0.1.61 solid rectangle too weak (developer at the floor);
    0.1.65 (D72) line pieces are the default since 0.1.67 (off the floor on the S22). The PI decided that no
@@ -299,7 +312,7 @@ regulatory item moves. Detailed reasoning still goes to [handoff.md](handoff.md)
 | Document | What it holds |
 |---|---|
 | [design.md](design.md) | full design of IT and TOJ with parameters, reasons, simulations, Methods draft, verified references |
-| [handoff.md](handoff.md) | current state, version history, all decisions D1-D75 with the PI's reasons |
+| [handoff.md](handoff.md) | current state, version history, all decisions D1-D76 with the PI's reasons |
 | [regulatory/](regulatory/README.md) | development rules, intended purpose, requirements, risk log, QC limits, measurement change log |
 | [study_questions.md](study_questions.md) | questions a validation study must answer (groups A-H), with references |
 | [it_design.md](it_design.md) | IT design simulations (trial count, priors) |
@@ -307,6 +320,7 @@ regulatory item moves. Detailed reasoning still goes to [handoff.md](handoff.md)
 | [journal.md](journal.md) | round-by-round history (search, do not read whole) |
 | [auto_upload_options.md](auto_upload_options.md), [../tools/upload-worker/SETUP.md](../tools/upload-worker/SETUP.md) | upload route and setup |
 | [figures/it_trial_sequence.svg](figures/it_trial_sequence.svg) | figure of one IT trial |
+| `wwit-data/analysis/README.md` (private repository) | index of the pilot analyses and scripts |
 | `WWIT Kotlin Project Design Document.md` (repo root) | original concept (wagon wheel, native app); obsolete |
 
 ## 13. Key references
