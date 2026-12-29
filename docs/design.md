@@ -1,7 +1,7 @@
 # Temporal Resolution Test: design document
 
-App version described: **0.1.51** (2026-12-17; Section 22 describes the second test, TOJ: added in 0.1.49, offset variant 0.1.50, absolute-delay threshold 0.1.51). Repository `szabobarnaKI/wwit` (the name is historical: the app began
-as a Wagon Wheel Illusion Test). Live app: https://szabobarnaki.github.io/wwit/.
+App version described: **0.1.51** (2026-12-17; Section 22 describes the second test, TOJ: added in 0.1.49, offset variant 0.1.50, absolute-delay threshold 0.1.51). Repository `szabobarnaKI/temp_res_test` (until 2026-12-29 `wwit`: the app began
+as a Wagon Wheel Illusion Test). Live app: https://szabobarnaki.github.io/temp_res_test/.
 
 This document is written for someone who was not involved in development and needs to write the Methods/Design
 section of a paper. Every design element is described with its exact parameters and the reason it was chosen.

@@ -1,4 +1,7 @@
-# wwit web app handoff
+# temp_res_test web app handoff
+REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
+now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
+(relative paths; still 0.1.67). Unchanged: wwit-data, the wwit-upload Worker, CSV names, storage keys on phones.
 0.1.67 (D74, D75) DEPLOYED to web-app + main 2026-12-29 (Barna: "Push those settings as default"; branch combined-test;
 thread "Combine newest features into test link") = 0.1.66 + progress-breaks (0.1.64) + line-mask (0.1.65), nothing else
 new. Default IT mask = random line pieces. Both source branches are contained in main. Next free 0.1.68, D76.
@@ -42,7 +45,7 @@ MAIN UPDATE (2026-12-18, Barna: "Include its changes in main" after testing the 
 practice and round-start captions (D62, branch hand-demo). Deployed to web-app + main.
 Analysis of D61 (private, project files): wwit/analysis/it_trial_count_2026-12-18.md.
 PREVIEWS: `sh tools/publish_preview.sh <branch>` on main copies the branch's index.html/css/js/vendor to
-preview/<branch>/; commit and push main + web-app. Link: https://szabobarnaki.github.io/wwit/preview/<branch>/
+preview/<branch>/; commit and push main + web-app. Link: https://szabobarnaki.github.io/temp_res_test/preview/<branch>/
 (same origin as the live app, so upload works; root app unchanged). Old previews (it-easy-trials, hand-demo) are now
 equal to or older than main; delete them when no longer needed.
 NEXT (2026-12-18, thread "Switch TOJ to 40-trial curve scoring"): 0.1.53 = 0.1.52 with TOJ back to 80 trials

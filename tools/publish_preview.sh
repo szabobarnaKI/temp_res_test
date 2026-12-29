@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publish a branch as a test preview at https://szabobarnaki.github.io/wwit/preview/<branch>/
+# Publish a branch as a test preview at https://szabobarnaki.github.io/temp_res_test/preview/<branch>/
 # (same origin as the live app, so uploads work). The live app at the site root is not touched.
 # Usage, from a clone on main:  sh tools/publish_preview.sh <branch>   then commit preview/<branch> and push main + web-app.
 # 0.1.56: also copies qr.html (session QR generator) when the branch has it.

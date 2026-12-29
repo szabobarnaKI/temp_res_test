@@ -7,8 +7,9 @@ stands, and what has to happen next. For details it links to the existing docume
 **Keep it current.** This handbook describes app version **0.1.67** (live since 2026-12-29). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
-Repository: `szabobarnaKI/wwit` (public; the name is historical, from "Wagon Wheel Illusion Test").
-Live app: https://szabobarnaki.github.io/wwit/ . Principal investigator (PI): Barna Szabó.
+Repository: `szabobarnaKI/temp_res_test` (public; until 2026-12-29 `wwit`, from "Wagon Wheel Illusion Test"; file names and
+the data repository `wwit-data` keep the old prefix).
+Live app: https://szabobarnaki.github.io/temp_res_test/ . Principal investigator (PI): Barna Szabó.
 
 Contents
 
@@ -129,7 +130,7 @@ easy-trial wording to the frozen release you use).
   `break_before_ms`. A schedule of 3 runs on 3 days was tried in 0.1.62 and removed in 0.1.63 (PI: disturbing, D70).
 - **Pause and resume.** Leaving the app or a refresh-rate change pauses the run; interrupted trials are repeated.
 - **Not yet live:** QR session codes (0.1.56, branch `qr-session`: a QR code carries study, participant ID, settings
-  and upload target name; generator page `qr.html`). Preview: https://szabobarnaki.github.io/wwit/preview/qr-session/
+  and upload target name; generator page `qr.html`). Preview: https://szabobarnaki.github.io/temp_res_test/preview/qr-session/
 
 ## 5. Architecture and code map
 
@@ -167,7 +168,7 @@ shown to the PI as previews before it goes to `main`.
 5. Update the records: `change_log.md` (measurement-relevant?), `requirements.md` (REQ + test), `risk_log.md`,
    `qc_limits.md` if QC changes, [design.md](design.md) if the design changes, and **this handbook**.
 6. **Preview** for the PI: `sh tools/publish_preview.sh <branch>` on `main`, push `main` and `web-app`; link
-   `https://szabobarnaki.github.io/wwit/preview/<branch>/` (same origin, upload works).
+   `https://szabobarnaki.github.io/temp_res_test/preview/<branch>/` (same origin, upload works).
 7. **Deploy** only after the PI's go-ahead: merge to `main`, push `main` and `web-app`.
 8. **Study data** only from a frozen release: `sh tools/publish_release.sh <version>` (folder `release/<version>/`,
    tag `v<version>`). The root URL changes and is for development.

@@ -1,8 +1,8 @@
-# wwit
+# temp_res_test
 
 **New to the project? Start with [docs/handbook.md](docs/handbook.md)**: purpose, design, background, state, next steps, test plan and the path to a diagnostic tool, with links to all other documents.
 
-Temporal Resolution Test (until 0.1.47: Wagon Wheel Illusion Test; the repository keeps the name wwit) as a static web app for phone browsers (Android Chrome, iPhone Safari).
+Temporal Resolution Test (until 0.1.47: Wagon Wheel Illusion Test; the repository was named wwit until 2026-12-29) as a static web app for phone browsers (Android Chrome, iPhone Safari).
 No backend: results stay on the phone and leave as CSV.
 
 - Open `index.html` over HTTPS (camera/QR and fullscreen need HTTPS). Local: `python3 -m http.server`.

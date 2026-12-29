@@ -1,6 +1,6 @@
 #!/bin/sh
 # 0.1.57 (D64): freeze the current main as an immutable study release at
-#   https://szabobarnaki.github.io/wwit/release/<version>/
+#   https://szabobarnaki.github.io/temp_res_test/release/<version>/
 # Study data come only from such a folder (docs/regulatory/README.md rule 7). Never edit or delete a release folder.
 # Usage, on an up-to-date main whose js/config.js has APP_VERSION = <version>:
 #   sh tools/publish_release.sh <version>   then commit, push main + web-app and push the tag (git push origin v<version>).
