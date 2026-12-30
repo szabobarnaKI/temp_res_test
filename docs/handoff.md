@@ -10,7 +10,7 @@ next free decision D82. Older "next free" notes below are history.**
    Barna decides whether they go live.
 3. RUNNING alongside step 2 (Barna 2026-12-30: "Add the pulsing center marker as an option that is not yet default"): 0.1.70,
    D78, D79. One link for both questions, `?itPulse=2&itEqual=12`: pulsing and steady trials mixed within each run, 24 equal-line
-   trials. Two runs of the person with a lean are enough for a first answer (plan in D78). First the display check of D81.
+   trials. Two runs of the person with a lean are enough for a first answer (plan in D78). Display check of D81 done, they can start.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
@@ -142,6 +142,11 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
   more than about 14%, one-sided 95%); new clearly better than old = the old drawing lost figures; both near half = undecided
   (the mask may hide even this figure, or both ways lose it).
   Live runs stay comparable only if the check shows no difference between old and new drawing.
+  RESULT (2026-12-30, S22): old 18/20, new 17/20 right (p 1.0), 4 of the 5 errors in the first 9 trials. Script time at mask onset
+  0.8 ms (max 3.3) old, 0.2 ms (max 0.6) new. Closest to "nearly all right in both": most figures reached the screen and the old
+  drawing lost no more than the new, so the earlier impression is masking. Not excluded: a minority of missing figures (one-sided 95%
+  limit 49% over all 40 trials). Live and new runs stay comparable. Recommendation: test runs of the person with a lean can
+  start; take the drawing in memory into the next live update, no hurry (Barna decides).
 - D79 2026-12-30 (Barna after his 0.1.69 run: "The pulsating marker was extremely distracting: both the magnitude of pulsation
   felt too large, and the time between pulsation and showing the object too short"; 0.1.70, branch pulse-marker, preview
   only): pulse 6 -> 7 mm (was 9) between 900 and 400 ms before the figure (was 500 to 100), so 500 instead of 400 ms long and
