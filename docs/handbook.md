@@ -183,6 +183,10 @@ shown to the PI as previews before it goes to `main`.
    tag `v<version>`). The root URL changes and is for development.
 9. **Privacy:** never put participant names, tester data or health data in this public repository; analyses of
    pilot runs live in `analysis/` in the private repository `szabobarnaKI/wwit-data`.
+10. **Draw in memory first** (PI's standing rule, 2026-12-30): whenever display speed matters, draw the picture in memory
+   before it is due and only copy the finished picture to the screen, instead of drawing it piece by piece at the critical
+   moment. A browser may postpone canvas drawing until the picture is used, so make it finish early. Pattern to follow:
+   `ItFigure.prepare`, `warm` and `_copy` in `js/it.js` on branch `pulse-marker` (0.1.72, decision D81 there; not yet live).
 
 Local run: `python3 -m http.server` in the repo root and open `http://localhost:8000/` (camera/QR and full screen
 need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags), `?admin=1` (downloads),
