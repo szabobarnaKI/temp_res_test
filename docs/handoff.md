@@ -1,5 +1,8 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.67, preview 0.1.68. Next free version 0.1.69, next free decision D78. Older "next free" notes below are history.**
+**CURRENT (2026-12-30): live 0.1.67; previews 0.1.69 (branch pulse-marker, contains 0.1.68; decisions D77, D78 and the
+test plan are in that branch's docs/handoff.md) and 0.1.68 (branch equal-lines). Test link for both questions:
+preview/pulse-marker/?itPulse=2&itEqual=12 , two runs of the person with a lean. Next free version 0.1.70, next free
+decision D79. Older "next free" notes below are history.**
 **NEXT STEPS, in the order Barna approved 2026-12-29 (D76). No app change before step 1 is done.**
 1. DONE 2026-12-30. When the 2026-12-30 runs (0.1.67, same settings) are in: the side-preference analysis with the fixed method, unchanged.
    Private repository wwit-data: `python3 -I analysis/side_correction/side_correction.py runs --from 2026-12-30`, then
