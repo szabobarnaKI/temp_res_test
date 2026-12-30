@@ -9,8 +9,8 @@ decision D79. Older "next free" notes below are history.**
    without `--from` for all runs together. Method and expectations: `analysis/side_correction/method.md` there.
 2. Preview with EQUAL-LINE trials, both kinds: both lines long and both lines short (D76). BUILT 2026-12-30 as 0.1.68, D77:
    branch equal-lines, preview/equal-lines/; its handoff.md holds the details and the reading plan. Not live.
-3. Separately, after step 2: preview with a centre marker that shrinks or pulses just before the figure (guides the gaze).
-   Not in the same build as step 2, so that each effect can be told apart.
+3. BUILT 2026-12-30 as 0.1.69 (D78): pulsing centre marker, off by default; tested together with step 2 on one link, because
+   Barna wants as few runs as possible.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
