@@ -27,3 +27,5 @@ the first study; any change = QC_VERSION 2.
 
 0.1.68 (D77): limits unchanged (QC_VERSION 1). Unscored equal-line trials count in the timing and completeness checks,
 not in the easy-trial and answer-side checks.
+
+0.1.69 (D78): limits unchanged. A run with `itPulse` 1 or 2 gets the SETTINGS_CHANGED warning, like any other URL setting; it stays valid.

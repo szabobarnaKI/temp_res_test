@@ -1,11 +1,13 @@
 // Protocol defaults (design document section 5). Any value can be overridden for piloting
 // with URL query parameters, e.g. index.html?rampStart=480&denseA=20 ; overrides are written to the CSV.
-export const APP_VERSION = '0.1.68';
+export const APP_VERSION = '0.1.69';
 
 // 0.1.20 (Barna): "Upload to GitHub" button on the result screen -> proxy tools/upload-worker/worker.js.
 // url '' hides the button. key is NOT a secret (this code is public); it only keeps junk out.
 export const UPLOAD = Object.freeze({ url: 'https://wwit-upload.szabo-barna-md.workers.dev/', key: 'wwit-upload-1' });
 
+/** 0.1.69 (D78) pulse of the fixation mark: ms before the figure at which it starts and ends, largest size (x 6 mm) */
+export const PULSE = Object.freeze({ from: 500, to: 100, peak: 1.5 });
 export const DEFAULTS = Object.freeze({
   // Interval protocol (Barna 2026-12-14, 0.1.17; js/trials.js IntervalSession). All speeds in DEGREES PER FRAME
   // (Barna: primary measure); deg/s = deg/frame x the run's measured refresh rate. At 60 Hz 1 deg/frame = 10 rpm (120 Hz: 20 rpm).
@@ -100,6 +102,12 @@ export const DEFAULTS = Object.freeze({
   itEqual: 6,
   itMaxFrames: 30,    // longest duration Psi may choose (500 ms at 60 Hz)
   itFixation: 1000,   // ms fixation cross before the figure
+  // 0.1.69 (D78, Barna 2026-12-30 "Add the pulsing center marker as an option that is not yet default"): 1 = the bull's-eye
+  // grows and shrinks once, just before the figure (js/it.js pulseScale), to draw the gaze to the centre. Fixation time
+  // and everything from the figure on are unchanged. Needs itFix 1.
+  // 2 = MIXED (Barna 2026-12-30: "minimize the number of necessary test runs"): half of the scored trials pulse, half do not,
+  // balanced for the side of the longer line, so ONE run compares both; equal-line trials then never pulse.
+  itPulse: 0,
   itMaskMs: 500,      // ms backward mask after the figure
   itTimeout: 30000,   // ms to answer after the mask (re-queued after it); the answer is otherwise untimed
   itAlphaMin: 0.5,    // IT grid (frames), log-spaced
@@ -247,6 +255,7 @@ export function readConfig(search = (typeof location !== 'undefined' ? location.
     && (cfg.itShape === 0 || cfg.itShape === 1) && (cfg.itFix === 0 || cfg.itFix === 1) && (cfg.itMask === 0 || cfg.itMask === 1 || cfg.itMask === 3 || cfg.itMask === 4) && cfg.itTiltDeg >= 0 && cfg.itTiltDeg <= 30 && cfg.itLineMm > 0 && cfg.itLineMm <= 6 && cfg.itShortMm > 0 && cfg.itShortMm < 30
     && cfg.itLapseMax >= 0 && cfg.itLapseMax < 0.5 && cfg.itLapseStep > 0 && cfg.itEasyEvery >= 0
     && (cfg.itSideBalance === 0 || cfg.itSideBalance === 1)
+    && (cfg.itPulse === 0 || ((cfg.itPulse === 1 || cfg.itPulse === 2) && cfg.itFix === 1 && cfg.itFixation >= PULSE.from))
     && int(cfg.itEqual) && cfg.itEqual >= 0 && (cfg.itEqual === 0 || cfg.itTrials >= 10 + 4 * cfg.itEqual))) {
     throw new Error('invalid inspection-time parameters in URL');
   }

@@ -1,14 +1,16 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.67; preview 0.1.68 (branch equal-lines, preview/equal-lines/). Next free version 0.1.69,
-next free decision D78. Older "next free" notes below are history.**
+**CURRENT (2026-12-30): live 0.1.67; previews 0.1.69 (branch pulse-marker, preview/pulse-marker/, contains 0.1.68)
+and 0.1.68 (branch equal-lines, preview/equal-lines/). Next free version 0.1.70,
+next free decision D79. Older "next free" notes below are history.**
 **NEXT STEPS, in the order Barna approved 2026-12-29 (D76).**
 1. DONE 2026-12-30: side-preference analysis of the 12-30 runs with the fixed method (private repository wwit-data,
    `analysis/side_correction/method.md`). The correction moves the level of a person with a preference but does not make
    repeats agree better; recommendation unchanged: keep the app's score, report the preference as a flag.
-2. RUNNING: equal-line trials (0.1.68, D77). Collect about 5 runs per person of interest on the preview, then read the
-   answers per kind (plan in D77). Barna decides whether they go live.
-3. Separately, after step 2: preview with a centre marker that shrinks or pulses just before the figure (guides the gaze).
-   Not in the same build as step 2, so that each effect can be told apart.
+2. RUNNING: equal-line trials (0.1.68, D77). Number of runs and link: see step 3 (replaces the 5 runs planned in D77).
+   Barna decides whether they go live.
+3. RUNNING alongside step 2 (Barna 2026-12-30: "Add the pulsing center marker as an option that is not yet default"): 0.1.69,
+   D78. One link for both questions, `?itPulse=2&itEqual=12`: pulsing and steady trials mixed within each run, 24 equal-line
+   trials. Two runs of the person with a lean are enough for a first answer (plan in D78).
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
@@ -126,6 +128,26 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D78 2026-12-30 (Barna: "Add the pulsing center marker as an option that is not yet default. Can I test the equal length
+  arms and pulsing center marker options so that their effect can be evaluated?"; 0.1.69, branch pulse-marker, on top of
+  equal-lines, preview only; then "Try to minimize the number of necessary test runs", to preserve compliance): `itPulse`
+  1 = the bull's-eye grows 6 -> 9 mm and back between 500 and 100 ms before the figure (js/it.js pulseScale, js/config.js
+  PULSE); default 0 = 0.1.68 exactly. 2 = MIXED: within one run half of the scored trials pulse, balanced per duration and
+  side (ItSession.pulse), equal-line trials always steady. Size and timing chosen by Claude, open to Barna. CSV per trial:
+  `it_pulse`. Preview runs of 0.1.68 count as steady.
+  TEST PLAN: one link for everyone, `?itPulse=2&itEqual=12` (80 scored + 24 equal-line trials, about 80 s longer than live).
+  TWO runs of the person with a lean; runs of people without a lean are not needed. This replaces the "about 5 runs" of D77.
+  The run's own IT mixes both marks: do not pool it with other runs.
+  READING (fixed before any data; script `side_correction/pulse.py` in wwit-data). Lean = % correct with the right line longer
+  minus % correct with the left line longer.
+  1) Pulse: lean in the pulsing trials vs the steady trials of the same runs plus the person's earlier steady line-mask runs
+     (z test); the same-run comparison alone is the check. Simulated with the app's placement, lean c 0.7, five earlier
+     runs: 2 runs find a lean that disappears in 88% (same runs alone 76%), one that halves in 41%; 3 runs 97% / 56%. Lean gone
+     = it came largely from gaze or attention. Lean unchanged = no support for gaze, but a pulse may fail to move the gaze.
+  2) Equal lines: first both kinds together (48 trials in 2 runs, power 92% for the expected 74% answers to one side), then
+     per kind as in D77 (24 each, power 60%), so preference vs seeing may stay open.
+  3) IT with vs without the pulse: only a rough ratio (95% limits about x/÷ 1.65 after 2 runs); a lower IT could also be
+     the pulse's warning effect. A pulse in half of the trials could carry over to the steady ones and hide part of the effect.
 - D77 2026-12-30 (Barna: "Introduce the equal lines after tomorrow's runs"; 0.1.68, branch equal-lines, preview only):
   12 equal-line trials per IT run on top of the 80: 6 with both lines long (30 mm), 6 with both short (25 mm); `itEqual`
   per kind, 0 = the 0.1.67 run exactly. Number, spacing and durations chosen by Claude, open to Barna. One at a random

@@ -46,6 +46,8 @@ export const TRIAL_COLS = [
   // 0.1.68 (D77) equal-line trials: 'long' / 'short' = both lines that long (match, long_side, true_dir empty), and per
   // run the valid ones and the answers "right" of each kind
   'equal_lines', 'eq_long_n', 'eq_long_right', 'eq_short_n', 'eq_short_right',
+  // 0.1.69 (D78) IT: per trial, 1 = the fixation mark pulsed just before the figure, 0 = steady mark
+  'it_pulse',
 ];
 
 /** Fit columns are in deg/frame (fit.units 'dpf', 0.1.17). Primary since 0.1.17: speed_dpf, v50_dpf and its CI. */
@@ -77,7 +79,7 @@ export function trialRows(meta, attempts, fit) {
   const qc = runQc(meta, attempts, fit), q = qc.m;
   const eq = attempts.some(a => a.equal) ? equalSummary(attempts) : null;
   return attempts.map(a => ({
-    equal_lines: a.equal, eq_long_n: eq?.long.n, eq_long_right: eq?.long.right, eq_short_n: eq?.short.n, eq_short_right: eq?.short.right,
+    it_pulse: isIt && a.pulse !== undefined ? +a.pulse : undefined, equal_lines: a.equal, eq_long_n: eq?.long.n, eq_long_right: eq?.long.right, eq_short_n: eq?.short.n, eq_short_right: eq?.short.right,
     build_hash: meta.buildHash, url_overrides: meta.overrides, qc_version: qc.version, run_valid: qc.valid,
     qc_fail: flagString(qc, 'fail'), qc_warn: flagString(qc, 'warn'), qc_exact_share: q.exactShare,
     qc_max_off_frames: q.maxOffFrames, qc_incomplete_n: q.incompleteN, qc_easy_n: q.easyN, qc_easy_errors: q.easyErrors,

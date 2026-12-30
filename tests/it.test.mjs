@@ -246,3 +246,48 @@ test('IT equal-line trials (0.1.68, D77): spread, both kinds, never in the estim
     fig.target(0, kind); assert.deepEqual(legs, [mm, mm]);
   }
 });
+
+test('0.1.69 fixation pulse: off by default, over before the figure, recorded, nothing else changes', async () => {
+  const { PULSE } = await import('../js/config.js'), { pulseScale, ItFigure, itFigureFrom } = await import('../js/it.js');
+  const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
+  const off = readConfig('').cfg, { cfg: on, overrides } = readConfig('?itPulse=1');
+  assert.equal(off.itPulse, 0); assert.equal(on.itPulse, 1); assert.deepEqual(overrides, { itPulse: 1 });
+  assert.deepEqual({ ...on, itPulse: 0 }, off);   // equal lines and everything else the same in both conditions
+  for (const bad of ['itPulse=3', 'itPulse=0.5', 'itPulse=2&itFix=0', 'itPulse=1&itFix=0', 'itPulse=1&itFixation=300']) assert.throws(() => readConfig(`?${bad}`));
+  for (const ms of [1000, PULSE.from, PULSE.to, 50, 0, -20]) assert.equal(pulseScale(ms), 1);
+  assert.ok(Math.abs(pulseScale((PULSE.from + PULSE.to) / 2) - PULSE.peak) < 1e-12);
+  for (let ms = 0; ms <= 1000; ms++) assert.ok(pulseScale(ms) >= 1 && pulseScale(ms) <= PULSE.peak);
+  // drawing: radius follows the scale and stays inside the gap between the legs; figure and mask keep the normal mark
+  const g = itFigureFrom(on), fig = Object.create(ItFigure.prototype), r = [];
+  assert.ok(g.fixMm / 2 * PULSE.peak < g.gapMm / 2 - g.lineMm / 2);
+  const ctx = new Proxy({}, { get: (_, k) => (k === 'arc' ? (x, y, R) => r.push([x, y, R]) : () => {}), set: () => true });
+  fig.o = { fig: g }; fig._g = () => ctx;
+  fig.clear(true); assert.deepEqual(r[0], [0, 0, 3]); r.length = 0;
+  fig.clear(true, 1.5); assert.deepEqual(r[0], [0, 0, 4.5]); r.length = 0;
+  fig.target(1); assert.deepEqual(r[0], [0, 0, 3]);
+  assert.ok(TRIAL_COLS.includes('it_pulse'));
+  const run = (c, seed) => { const s = new ItSession(c, mulberry32(seed)), r = mulberry32(seed + 9); if (!s.queue.length) s.extend();
+    while (!s.done) { const t = s.next(); s.record({ response: r() < 0.5 ? 'cw' : 'ccw', rtMs: 1, stimMs: 0, shownFrames: t.itFrames, frameOk: r() > 0.03, frameTimes: [] }); } return s; };
+  // 0 and 1: the same run, only the mark differs
+  const a = run(off, 3), b = run(on, 3), strip = s => s.attempts.map(({ pulse, ...t }) => t);
+  assert.deepEqual(strip(a), strip(b)); assert.ok(a.attempts.every(t => t.pulse === false)); assert.ok(b.attempts.every(t => t.pulse === true));
+  assert.ok(trialRows({ protocol: '{}', calibHz: 60 }, b.attempts, { units: 'itframes', it: 2 }).every(r => r.it_pulse === 1));
+});
+
+test('0.1.69 mixed fixation pulse (itPulse 2): balanced for side within a run, equal lines steady', () => {
+  const c = readConfig('?itPulse=2&itEqual=12').cfg;
+  let same = 0, n = 0;
+  for (let seed = 1; seed <= 25; seed++) {
+    const s = new ItSession(c, mulberry32(seed)), r = mulberry32(seed + 9); if (!s.queue.length) s.extend();
+    while (!s.done) { const t = s.next(), z = 1 / (1 + (t.itFrames / 2) ** -3.5), ok = r() < 0.5 + 0.48 * z;
+      s.record({ response: (t.dir === 1) === ok ? 'cw' : 'ccw', rtMs: 1, stimMs: 0, shownFrames: t.itFrames, frameOk: r() > 0.03, frameTimes: [] }); }
+    const v = s.attempts.filter(t => t.valid && !t.equal), k = (d, p) => v.filter(t => t.dir === d && t.pulse === p).length;
+    assert.equal(v.length, 80); assert.equal(s.total, 104);
+    for (const d of [1, -1]) assert.ok(Math.abs(k(d, true) - k(d, false)) <= 3, `seed ${seed}`);
+    for (const f of new Set(v.map(t => t.itFrames))) for (const d of [1, -1]) {
+      const w = v.filter(t => t.itFrames === f && t.dir === d); assert.ok(Math.abs(w.filter(t => t.pulse).length * 2 - w.length) <= 1); }
+    assert.ok(s.attempts.filter(t => t.equal).every(t => t.pulse === false));
+    for (const t of v) { n++; same += (t.dir === 1) === t.pulse; }
+  }
+  assert.ok(Math.abs(same / n - 0.5) < 0.03);   // the pulse does not tell the side
+});

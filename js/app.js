@@ -12,7 +12,7 @@ import { t, num, LANG, LANGS, LANG_NAMES, applyStatic, chooseLang } from './i18n
 import { flagSvg } from './flags.js';
 import { BUILD_HASH } from './build.js';
 import { runQc, flagString, overrideString } from './qc.js';
-import { equalSummary, ItSession, ItFigure, itEstimate, itIconPath, pCorrect, itFigureFrom } from './it.js';
+import { equalSummary, ItSession, ItFigure, itEstimate, itIconPath, pCorrect, itFigureFrom, pulseScale } from './it.js';
 import { progressShare, breakDue } from './pacing.js';
 import { TojSession, TojFigure, tojResult, tojIconSvg, pLeft, pAbs, tojFigureFrom } from './toj.js';
 
@@ -304,7 +304,7 @@ async function runPractice() {
     caption(null);
     if (state.aborted) break;
     wheel.clear(true); setButtons(true); layoutChanged = false;
-    await wait(B.fixation, () => wheel.clear(true));
+    await wait(B.fixation, fixFrame(roundPulse(i)));
     if (TOJ_OFF) await wait(cfg.tojOnMs, () => wheel.both());
     let resp = null, maskAt = null, f = 0;
     respond = r => { if (maskAt !== null && resp === null) resp = r; };
@@ -354,8 +354,8 @@ function caption(text, cls) {
   fb.textContent = text; fb.className = cls; fb.hidden = false;
 }
 async function dwait(ms, each) {   // wait() that also ends early on Skip or when the app is hidden
-  const t0 = await raf(); each?.();
-  for (;;) { const now = await raf(); if (demoSkip || state.aborted || now - t0 >= ms) return; each?.(); }
+  const t0 = await raf(); each?.(0);
+  for (;;) { const now = await raf(); if (demoSkip || state.aborted || now - t0 >= ms) return; each?.(now - t0); }
 }
 function handTo(x, y, scale = 1) {   // fingertip (top centre of the hand) to (x, y)
   const h = $('hand');
@@ -384,7 +384,7 @@ async function runDemo(thenPractice = true) {
     caption(t('demoStart', { i: i + 1, n }), 'info');
     await dwait(cfg.demoCaptionMs + 600, () => wheel.clear(false));
     caption(null); if (demoSkip || state.aborted) break;
-    await dwait(B.fixation, () => wheel.clear(true));
+    await dwait(B.fixation, fixFrame(roundPulse(i)));
     if (TOJ_OFF) await dwait(cfg.tojOnMs, () => wheel.both());
     let f = 0, maskAt = null;
     for (;; f++) {   // figure for pStart frames, mask for holdMs, then empty rings
@@ -527,9 +527,13 @@ for (const [id, resp] of [['btn-ccw', 'ccw'], ['btn-cw', 'cw']]) {
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) state.aborted = true; });
 window.addEventListener('resize', () => { wheel?.resize(); layoutChanged = true; if (!$('scr-test').hidden) drawArrows(); });
 
+/** draws the fixation phase, `e` ms after its onset; 0.1.69 (D78): `pulse` = the mark pulses just before the figure */
+const fixFrame = pulse => e => (IT && pulse ? wheel.clear(true, pulseScale(cfg.itFixation - e)) : wheel.clear(true));
+const roundPulse = i => cfg.itPulse === 1 || (cfg.itPulse === 2 && i % 2 === 1);   // demo and practice rounds
+/** runs `each(ms since the start)` on every display frame for ms */
 async function wait(ms, each) {
-  const t0 = await raf(); each?.();
-  for (;;) { const t = await raf(); if (t - t0 >= ms) return; each?.(); }
+  const t0 = await raf(); each?.(0);
+  for (;;) { const t = await raf(); if (t - t0 >= ms) return; each?.(t - t0); }
 }
 
 // 0.1.35 inspection time trial: fixation, Pi figure for exactly t.itFrames display frames, mask, untimed answer.
@@ -542,7 +546,7 @@ async function runOneIt(t) {
   wheel.clear(true);
   setButtons(true);            // DOM changes at fixation onset, never during the figure (see runOne)
   layoutChanged = false;
-  await wait(B.fixation, () => wheel.clear(true));
+  await wait(B.fixation, fixFrame(t.pulse));
   if (TOJ_OFF) await wait(t.tojOnMs, () => wheel.both());   // 0.1.50: both discs on, then they go one after the other
   const ts = []; let k = 0, resp = null, respAt = null, maskAt = null;
   respond = (r, at) => { if (maskAt !== null && resp === null) { resp = r; respAt = at; } };   // answers from mask onset

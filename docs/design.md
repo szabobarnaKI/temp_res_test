@@ -238,6 +238,13 @@ the screen centre on top of everything for the **whole trial**: fixation, target
   figure, so both lines are at the same distance from fixation. At 35 cm the lines lie about 2 to 3.5 degrees from
   fixation (parafoveal), and the whole figure spans about 5 degrees.
 
+**Optional pulse (0.1.69, D78, `itPulse` = 1; default 0; preview).** The mark grows smoothly from 6 to 9 mm and back between
+500 and 100 ms before the figure, to draw the gaze to the centre. For the last 100 ms and the whole figure it is still and
+has its normal size; it stays inside the gap between the lines and is the same on both sides, so it gives no answer cue. The
+fixation time stays 1000 ms and nothing from the figure on changes. With `itPulse` = 2 half of the scored trials pulse,
+balanced for each duration and side, and the equal-line trials stay steady: one run then compares both marks. The demo and the practice show it too. A pulse also tells
+the person when the figure comes, so a lower IT with the pulse would not by itself prove better gaze.
+
 Before 0.1.38 the fixation was a small cross shown only during the 1000 ms fixation phase (`itFix` = 0, still
 available).
 
@@ -513,7 +520,7 @@ Wagon-wheel columns (`speed_*`, `v50_*`, ...) are empty in IT runs.
 
 Since 0.1.68 also `equal_lines` (`long` / `short` on equal-line trials, whose `match`, `long_side` and `true_dir` are
 empty) and, per run, `eq_long_n`, `eq_long_right`, `eq_short_n`, `eq_short_right` (valid trials, answers "right").
-Analyses of right and wrong answers must leave these rows out. Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
+Analyses of right and wrong answers must leave these rows out. Since 0.1.69 also `it_pulse` (per trial: 1 = pulsing fixation mark, 0 = steady). Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
 
 **Frames file**: one row per display frame of every trial (`t_ms`, `interval_ms`), for independent timing checks.
 
@@ -548,6 +555,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itLineMm` | 3 | line width, mm |
 | `itShape` / `itTiltDeg` | 1 / 12 | diverging lines, outward tilt in degrees (0 = parallel Pi) |
 | `itFix` | 1 | bull's-eye for the whole trial (0 = small cross before the target only) |
+| `itPulse` | 0 | 1 = bull's-eye grows to 9 mm and back 500-100 ms before the figure; 2 = in half of the scored trials (preview option) |
 | `itEqual` | 6 | equal-line trials per kind (both long, both short), not scored; 0 = none (<= 0.1.67) |
 | `itMask` | 4 | backward mask: 4 = random line pieces (0.1.65); 3 = solid black rectangle (0.1.61); 1 = random check patch (0.1.59); 0 = two lightning bars (<= 0.1.58) |
 | `itFixation` | 1000 | fixation, ms |
@@ -615,6 +623,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.69 | 2026-12-30 | option: fixation mark pulses just before the figure (`itPulse`, default off; preview) | D78 |
 | 0.1.68 | 2026-12-30 | 12 equal-line trials (6 both long, 6 both short), not scored (preview) | D77 |
 | 0.1.67 | 2026-12-29 | 0.1.64, 0.1.65 and 0.1.66 combined: line-piece mask, progress bar, breaks, OS/browser columns; live | D74, D75 |
 | 0.1.66 | 2026-12-26 | OS and full browser version in the CSV (measurement unchanged) | D73 |

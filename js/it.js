@@ -16,6 +16,7 @@
 import { Session, shuffle } from './trials.js';
 import { Wheel } from './wheel.js';
 import { mulberry32 } from './trials.js';
+import { PULSE } from './config.js';
 
 export function logGrid(lo, hi, n) {
   return Float64Array.from({ length: n }, (_, k) => lo * Math.pow(hi / lo, n === 1 ? 0 : k / (n - 1)));
@@ -157,6 +158,7 @@ export class ItSession extends Session {
     super([], cfg, rng);
     this.hz = hz; this.psi = psiFactory(cfg); this.used = 0; this.placed = 0; this.bags = new Map();
     this.mainTotal = cfg.itWarmup + cfg.itTrials;
+    this.pulseRng = cfg.itPulse === 2 ? mulberry32(Math.floor(this.rng() * 2 ** 32)) : null; this.pulseBags = new Map();
     this.equalPlan = equalPlan(cfg.itTrials, cfg.itEqual ?? 0, this.rng); this.equalAdded = 0;
     this.total = this.mainTotal + this.equalPlan.length;
     for (let i = 0; i < cfg.itWarmup; i++) this.add(cfg.itWarmFrames, 'warmup');
@@ -175,15 +177,30 @@ export class ItSession extends Session {
     }
     return bag.pop();
   }
+  /** 0.1.69 (D78) does this trial's fixation mark pulse? itPulse 2: per duration AND side one with + one without, in
+   *  random order; a new pair opens with the kind that is behind for that side over the run (random when level). The side
+   *  is drawn first and does not depend on the pulse, so the pulse is no answer cue. */
+  pulse(frames, dir) {
+    if (this.cfg.itPulse !== 2) return this.cfg.itPulse === 1;
+    const key = `${frames}/${dir}`;
+    let bag = this.pulseBags.get(key);
+    if (!bag || !bag.length) {
+      const d = this.queue.concat(this.attempts.filter(a => a.attempt === 1)).filter(t => t.dir === dir).reduce((n, t) => n + (t.pulse ? 1 : -1), 0);
+      bag = d === 0 ? shuffle([true, false], this.pulseRng) : d > 0 ? [true, false] : [false, true];   // pop() takes the last
+      this.pulseBags.set(key, bag);
+    }
+    return bag.pop();
+  }
   add(frames, phase) {
     const s = this.psi.nObs ? this.psi.summary() : null;
-    this.queue.push({ itFrames: frames, dir: this.dir(frames), index: this.nextIndex++, attempt: 1, added: true, phase,
+    const dir = this.dir(frames);
+    this.queue.push({ itFrames: frames, dir, pulse: this.pulse(frames, dir), index: this.nextIndex++, attempt: 1, added: true, phase,
       startPhase: 0, psiMean: s ? Math.exp(s.logAMean) : undefined, psiSd: s ? s.logASd : undefined });
     this.placed++;
   }
   /** equal-line trial at the duration the placement would choose now, so it looks like the trials around it */
   addEqual(kind) {
-    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, index: this.nextIndex++, attempt: 1, added: true,
+    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, pulse: this.cfg.itPulse === 1, index: this.nextIndex++, attempt: 1, added: true,
       phase: `equal_${kind}`, startPhase: 0 });
     this.equalAdded++;
   }
@@ -218,6 +235,13 @@ export const ZIG_MM = 1.6;
 // 0.1.65 (D72) line-piece mask: piece length range (mm), margin around the patch for centres (mm), summed piece area per
 // unit area (0.8 gives about 55% black after overlaps, measured in tests/it.test.mjs)
 export const LINE_MIN = 5, LINE_MAX = 14, LINE_PAD = 6, LINE_DENSITY = 0.8;
+// 0.1.69 (D78) pulse of the fixation mark (itPulse 1): between `from` and `to` ms before the figure it grows smoothly to
+// `peak` times its size and back. Over before the figure starts, so the mark is still and has its normal size for the last
+// 100 ms and for the whole figure; 9 mm at the peak, clear of where the legs appear; same on both sides (no answer cue).
+export function pulseScale(msLeft) {
+  if (!(msLeft < PULSE.from && msLeft > PULSE.to)) return 1;
+  return 1 + (PULSE.peak - 1) * Math.sin(Math.PI * (msLeft - PULSE.to) / (PULSE.from - PULSE.to)) ** 2;
+}
 export function itFigureFrom(cfg = {}) {
   const lineMm = cfg.itLineMm ?? 3, shortMm = cfg.itShortMm ?? 25, tiltDeg = cfg.itShape === 1 ? (cfg.itTiltDeg ?? 12) : 0, fix = cfg.itFix ?? 0;
   const mask = cfg.itMask ?? 0, cellMm = lineMm / 2;
@@ -246,16 +270,16 @@ export class ItFigure extends Wheel {
    *  with a cross hair (Thaler et al. 2013 Vision Res 76:31-42, doi:10.1016/j.visres.2012.10.012: black disc, white
    *  cross, black centre dot), fixMm across, at the screen centre, on screen for the WHOLE trial (fixation, figure,
    *  mask, answer), drawn on top of everything. fix 0 = the small cross, shown only before the figure. */
-  _fix(ctx, g) {
-    const R = g.fixMm / 2;
+  _fix(ctx, g, scale = 1) {
+    const R = g.fixMm / 2 * scale;
     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillRect(-R, -R / 6, 2 * R, R / 3); ctx.fillRect(-R / 6, -R, R / 3, 2 * R);
     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, R / 5, 0, 2 * Math.PI); ctx.fill();
   }
-  clear(fix = false) {
+  clear(fix = false, scale = 1) {   // scale: 0.1.69 pulse
     const g = this.o.fig ?? IT_FIGURE;
     if (!g.fix) return super.clear(fix);
-    this._fix(this._g(), g);
+    this._fix(this._g(), g, scale);
   }
   /** equal 'long' | 'short' (0.1.68): both legs that length, whatever dir. dir +1: longer leg on the left. 0.1.37: with fig.tiltDeg > 0 the legs diverge (open Lambda; Barna: parallel
    *  black lines are hard to focus on with both eyes). Each leg is drawn in its own frame: origin at its top, y along
