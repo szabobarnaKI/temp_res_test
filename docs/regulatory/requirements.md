@@ -25,4 +25,5 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-S1 | Stimulus size from device tables, no user calibration | screen: S22 lookup; iPhone keys |
 | REQ-L1 | All texts in en/sv/nb/da/hu with the same placeholders | i18n tests |
 | REQ-L2 | "For research use only. Not for diagnosis." on start and result screens | headless check (manual) |
+| REQ-D2 | Participant ID: spaces at the ends dropped, spaces inside become one underscore, other disallowed characters refused, max. 64 characters | core: "spaces in an ID", "QR payloads" |
 | REQ-D1 | Uploads go only to named targets, never overwrite | upload: worker tests |

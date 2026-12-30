@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.71 | 2026-12-30 | D80 | spaces inside a participant ID become underscores (typed and QR); 0.1.68-0.1.70 are previews on branches | no (ID text only) |
 | 0.1.67 | 2026-12-29 | D74, D75 | first live version with D69-D72: 0.1.64 + 0.1.65 + 0.1.66 in one build; nothing new | yes (stimulus D72, pacing D69/D71, vs live 0.1.66) |
 | 0.1.66 | 2026-12-26 | D73 | OS version and full browser version recorded in the CSV | no (recording only) |
 | 0.1.65 | 2026-12-25 | D72 | IT mask: random line pieces of the figure's line width (pattern mask; was solid rectangle) | yes (stimulus) |

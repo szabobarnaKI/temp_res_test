@@ -133,7 +133,7 @@ should fix them (for example, phone held at a comfortable reading distance, abou
 ## 4. Session flow
 
 1. **Start screen.** Title, language button (Section 14), participant ID (typed or scanned from a QR code; the
-   phone remembers the last ID and offers "Change participant", D29), and the phone ID (a random 8-character code
+   phone remembers the last ID and offers "Change participant", D29; letters A-Z, digits, `-`, `_`, `.`; a space becomes `_`, D80), and the phone ID (a random 8-character code
    made once per phone, D31).
 2. **Display check** (Section 3): refresh rate and frame stability; OK only at 55-65 Hz.
 3. **Instructions** (one screen, no scrolling): look at the mark in the middle; a figure with two lines flashes
@@ -485,7 +485,7 @@ Each run produces two CSV files, named `wwit_<participant ID>_<phone ID>_<start 
 
 | Column | Meaning |
 |---|---|
-| `session_id`, `user_id`, `device_id`, `app_version`, `started_at` | run identification (participant ID as typed; random phone ID) |
+| `session_id`, `user_id`, `device_id`, `app_version`, `started_at` | run identification (participant ID as typed, spaces changed to `_` from 0.1.71; random phone ID) |
 | `protocol` | JSON with every parameter used (all of Section 18), the figure geometry, language and practice scores |
 | `seed` | random seed (side order) |
 | `calib_hz`, `screen_w`, `screen_h`, `dpr`, `user_agent` | display check and device |
@@ -603,6 +603,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.71 | 2026-12-30 | spaces inside a participant ID become underscores (0.1.68-0.1.70 are previews) | D80 |
 | 0.1.67 | 2026-12-29 | 0.1.64, 0.1.65 and 0.1.66 combined: line-piece mask, progress bar, breaks, OS/browser columns; live | D74, D75 |
 | 0.1.66 | 2026-12-26 | OS and full browser version in the CSV (measurement unchanged) | D73 |
 | 0.1.65 | 2026-12-25 | IT mask = random line pieces (solid rectangle left the developer at the 1-frame floor) | D72 |

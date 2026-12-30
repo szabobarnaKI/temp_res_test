@@ -1,5 +1,5 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.67; previews 0.1.70 (branch pulse-marker, contains 0.1.68; decisions D77-D79 and the
+**CURRENT (2026-12-30): live 0.1.71 (= 0.1.67 + D80, spaces in participant IDs become underscores); previews 0.1.70 (branch pulse-marker, contains 0.1.68; decisions D77-D79 and the
 test plan are in that branch's docs/handoff.md) and 0.1.68 (branch equal-lines). Test link for both questions:
 preview/pulse-marker/?itPulse=2&itEqual=12 , first one run by Barna, then two runs of the person with a lean. Next free
 version 0.1.72, next free decision D81 (0.1.71 / D80 taken by the participant ID change). Older "next free" notes below are history.**
@@ -145,6 +145,9 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
   To settle when building: number of trials, durations, that they have no right answer and so stay out of the IT fit,
   Psi placement and the easy-trial and side checks in js/qc.js; CSV marking; REQ, tests, risk and change log.
   Considered, not planned: figure shifted left or right of the marker, naming a symbol at the centre, camera eye tracking.
+- D80 2026-12-30 (Barna: "change spaces in ID to _"): cleanId (js/qrpayload.js) turns each run of spaces inside a typed or
+  scanned ID into one underscore; spaces at the ends are dropped, so "ABC " and "ABC" stay the same person. Before, an ID
+  with a space was refused. Stored runs are not renamed. Branches with an older cleanId need main merged in.
 - D75 2026-12-29 (Barna after testing 0.1.67 on the S22: "No direct comparison is needed to the previous masks, use the
   one I most recently tested as the default. The other features I tested were also fine. Push those settings as
   default."): 0.1.67 goes live with itMask 4, progress bar and breaks. The planned ABBA runs against ?itMask=0 are
