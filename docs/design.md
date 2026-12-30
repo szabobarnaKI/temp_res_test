@@ -133,7 +133,7 @@ should fix them (for example, phone held at a comfortable reading distance, abou
 ## 4. Session flow
 
 1. **Start screen.** Title, language button (Section 14), participant ID (typed or scanned from a QR code; the
-   phone remembers the last ID and offers "Change participant", D29), and the phone ID (a random 8-character code
+   phone remembers the last ID and offers "Change participant", D29; letters A-Z, digits, `-`, `_`, `.`; a space becomes `_`, D80), and the phone ID (a random 8-character code
    made once per phone, D31).
 2. **Display check** (Section 3): refresh rate and frame stability; OK only at 55-65 Hz.
 3. **Instructions** (one screen, no scrolling): look at the mark in the middle; a figure with two lines flashes
@@ -502,7 +502,7 @@ Each run produces two CSV files, named `wwit_<participant ID>_<phone ID>_<start 
 
 | Column | Meaning |
 |---|---|
-| `session_id`, `user_id`, `device_id`, `app_version`, `started_at` | run identification (participant ID as typed; random phone ID) |
+| `session_id`, `user_id`, `device_id`, `app_version`, `started_at` | run identification (participant ID as typed, spaces changed to `_` from 0.1.71; random phone ID) |
 | `protocol` | JSON with every parameter used (all of Section 18), the figure geometry, language and practice scores |
 | `seed` | random seed (side order) |
 | `calib_hz`, `screen_w`, `screen_h`, `dpr`, `user_agent` | display check and device |
@@ -522,7 +522,8 @@ Wagon-wheel columns (`speed_*`, `v50_*`, ...) are empty in IT runs.
 Since 0.1.68 also `equal_lines` (`long` / `short` on equal-line trials, whose `match`, `long_side` and `true_dir` are
 empty) and, per run, `eq_long_n`, `eq_long_right`, `eq_short_n`, `eq_short_right` (valid trials, answers "right").
 Analyses of right and wrong answers must leave these rows out. Since 0.1.69 also `it_pulse` (per trial: 1 = pulsing fixation mark, 0 = steady); since 0.1.70 `it_fix_ms` and `it_fix_max_gap_ms` (time from the first to the last fixation frame, longest
-frame interval in it). Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
+frame interval in it); since 0.1.72 `it_predraw`, `it_fig_draw_ms`, `it_mask_draw_ms` (script time of the first figure
+frame and of the mask onset). Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
 
 **Frames file**: one row per display frame of every trial (`t_ms`, `interval_ms`), for independent timing checks.
 
@@ -557,6 +558,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itLineMm` | 3 | line width, mm |
 | `itShape` / `itTiltDeg` | 1 / 12 | diverging lines, outward tilt in degrees (0 = parallel Pi) |
 | `itFix` | 1 | bull's-eye for the whole trial (0 = small cross before the target only) |
+| `itPredraw` | 1 | figure and mask drawn in memory at the start of the fixation, only copied when due (0 = drawn when due, <= 0.1.71; 2 = half of the trials each way) |
 | `itPulse` | 0 | 1 = bull's-eye grows and shrinks before the figure; 2 = in half of the scored trials (preview option) |
 | `itPulseMm` / `itPulseGapMs` | 7 / 400 | largest size of the pulsing mark, mm; time from the end of the 500 ms pulse to the figure, ms |
 | `itEqual` | 6 | equal-line trials per kind (both long, both short), not scored; 0 = none (<= 0.1.67) |
@@ -626,6 +628,8 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.72 | 2026-12-30 | figure and mask drawn in memory during the fixation, same pixels (`itPredraw`; preview) | D81 |
+| 0.1.71 | 2026-12-30 | spaces inside a participant ID become underscores (0.1.68-0.1.70 are previews) | D80 |
 | 0.1.70 | 2026-12-30 | gentler pulse option: 7 instead of 9 mm, ends 400 instead of 100 ms before the figure (preview) | D79 |
 | 0.1.69 | 2026-12-30 | option: fixation mark pulses just before the figure (`itPulse`, default off; preview) | D78 |
 | 0.1.68 | 2026-12-30 | 12 equal-line trials (6 both long, 6 both short), not scored (preview) | D77 |

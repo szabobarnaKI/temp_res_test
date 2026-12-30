@@ -293,3 +293,21 @@ test('0.1.69 mixed fixation pulse (itPulse 2): balanced for side within a run, e
   }
   assert.ok(Math.abs(same / n - 0.5) < 0.03);   // the pulse does not tell the side
 });
+
+test('0.1.72 drawing in memory first (itPredraw): settings, balance, same trials, recorded', async () => {
+  const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
+  const run = (q, seed) => { const s = new ItSession(readConfig(q).cfg, mulberry32(seed)); if (!s.queue.length) s.extend(); const r = mulberry32(seed + 9);
+    while (!s.done) { const t = s.next(); s.record({ response: r() < 0.5 ? 'cw' : 'ccw', rtMs: 1, stimMs: 0, shownFrames: t.itFrames, frameOk: true, frameTimes: [], maskDrawMs: 0.5 }); } return s; };
+  assert.equal(readConfig('').cfg.itPredraw, 1); assert.throws(() => readConfig('?itPredraw=3'));
+  const a = run('', 5), b = run('?itPredraw=0', 5), strip = s => s.attempts.map(({ predraw, ...t }) => t);
+  assert.deepEqual(strip(a), strip(b)); assert.ok(a.attempts.every(t => t.predraw)); assert.ok(b.attempts.every(t => !t.predraw));
+  // the check run: 1-frame trials only, both ways balanced over the sides
+  for (let seed = 1; seed <= 10; seed++) {
+    const c = run('?itPredraw=2&itWarmFrames=1&itEasyEvery=1&itWarmup=2&itTrials=38&itEqual=0&itShortMm=5', seed).attempts;
+    assert.equal(c.length, 40); assert.ok(c.every(t => t.itFrames === 1));
+    for (const d of [1, -1]) for (const p of [true, false]) assert.equal(c.filter(t => t.dir === d && t.predraw === p).length, 10);
+  }
+  const row = trialRows({ protocol: '{}', calibHz: 60 }, a.attempts, { units: 'itframes', it: 2 })[0];
+  assert.equal(row.it_predraw, 1); assert.equal(row.it_mask_draw_ms, 0.5);
+  for (const k of ['it_predraw', 'it_fig_draw_ms', 'it_mask_draw_ms']) assert.ok(TRIAL_COLS.includes(k));
+});

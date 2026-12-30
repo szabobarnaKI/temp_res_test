@@ -71,10 +71,23 @@ test('QR payloads', () => {
   assert.equal(parseQrPayload(' SUBJ-0042 '), 'SUBJ-0042');
   assert.equal(parseQrPayload('https://x.org/g?study=W&pid=SUBJ-0042&token=z'), 'SUBJ-0042');
   assert.equal(parseQrPayload('{"pid":"S_1","url":"https://x"}'), 'S_1');
-  assert.equal(parseQrPayload('bad id with spaces'), null);
+  assert.equal(parseQrPayload('bad/id'), null);
   assert.equal(parseQrPayload('{oops'), null);
   assert.equal(cleanId(''), null);
   assert.equal(cleanId('a'.repeat(65)), null);
+});
+
+test('spaces in an ID become underscores (0.1.71, D80)', () => {
+  assert.equal(cleanId('ABC 01'), 'ABC_01');
+  assert.equal(cleanId('  ABC  01 X '), 'ABC_01_X');   // ends dropped, several spaces = one underscore
+  assert.equal(cleanId('ABC\u00a001'), 'ABC_01');      // non-breaking space from some keyboards
+  assert.equal(cleanId('ABC_01'), 'ABC_01');
+  assert.equal(cleanId('   '), null);
+  assert.equal(cleanId('ABC 0/1'), null);              // other characters are still refused
+  assert.equal(cleanId('a '.repeat(40)), null);        // 79 characters: length limit unchanged
+  assert.equal(parseQrPayload('ABC 01'), 'ABC_01');
+  assert.equal(parseQrPayload('https://x.org/g?pid=ABC%2001'), 'ABC_01');
+  assert.equal(parseQrPayload('{"pid":"ABC 01"}'), 'ABC_01');
 });
 
 test('CSV quoting and columns', () => {

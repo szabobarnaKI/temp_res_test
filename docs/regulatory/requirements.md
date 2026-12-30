@@ -17,6 +17,7 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-B1 | IT: at every planned duration the long side differs between left and right by at most one trial; run total within +-2 | it: "long side balanced at every duration" |
 | REQ-E1 | IT equal-line trials: 6 of each kind spread over the run, marked in the CSV, without effect on placement, estimate or QC; `itEqual` 0 = no such trials | it: "equal-line trials" |
 | REQ-E2 | IT fixation pulse (`itPulse`, default 0): symmetric, ends `itPulseGapMs` (400 ms) before the figure, same fixation time with and without it, stays between the legs, recorded in the CSV (`it_pulse`); no other setting changes. `itPulse` 2: half of the scored trials, balanced for side | it: "fixation pulse", "mixed fixation pulse" |
+| REQ-S5 | IT figure and mask prepared in memory (`itPredraw` 1) give the same trials and the same pixels as direct drawing; recorded per trial | it: "drawing in memory first"; browser pixel comparison 0.1.72 |
 | REQ-S4 | IT line-piece mask (default): 45-65% black over the patch, reproducible per run, new per figure, identical for both answers | it: "line-piece mask" |
 | REQ-S3 | IT solid square mask (`itMask` 3; default 0.1.61-0.1.66): one black rectangle covering the whole figure, no checks, identical for both answers | it: "solid square mask", "noise mask" (coverage) |
 | REQ-S1 | IT mask covers both lines and the bar at every shape, does not depend on the long side, is reproducible per run | it: "noise mask" |
@@ -27,4 +28,5 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-S1 | Stimulus size from device tables, no user calibration | screen: S22 lookup; iPhone keys |
 | REQ-L1 | All texts in en/sv/nb/da/hu with the same placeholders | i18n tests |
 | REQ-L2 | "For research use only. Not for diagnosis." on start and result screens | headless check (manual) |
+| REQ-D2 | Participant ID: spaces at the ends dropped, spaces inside become one underscore, other disallowed characters refused, max. 64 characters | core: "spaces in an ID", "QR payloads" |
 | REQ-D1 | Uploads go only to named targets, never overwrite | upload: worker tests |

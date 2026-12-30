@@ -1,7 +1,7 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.67; previews 0.1.70 (branch pulse-marker, preview/pulse-marker/, contains 0.1.68)
-and 0.1.68 (branch equal-lines, preview/equal-lines/). Next free version 0.1.72,
-next free decision D81 (0.1.71 / D80 = participant ID change on main, other thread; merge it here). Older "next free" notes below are history.**
+**CURRENT (2026-12-30): live 0.1.71 (= 0.1.67 + D80, spaces in participant IDs become underscores); previews 0.1.72 (branch
+pulse-marker, preview/pulse-marker/, contains 0.1.68-0.1.71) and 0.1.68 (branch equal-lines). Next free version 0.1.73,
+next free decision D82. Older "next free" notes below are history.**
 **NEXT STEPS, in the order Barna approved 2026-12-29 (D76).**
 1. DONE 2026-12-30: side-preference analysis of the 12-30 runs with the fixed method (private repository wwit-data,
    `analysis/side_correction/method.md`). The correction moves the level of a person with a preference but does not make
@@ -10,7 +10,7 @@ next free decision D81 (0.1.71 / D80 = participant ID change on main, other thre
    Barna decides whether they go live.
 3. RUNNING alongside step 2 (Barna 2026-12-30: "Add the pulsing center marker as an option that is not yet default"): 0.1.70,
    D78, D79. One link for both questions, `?itPulse=2&itEqual=12`: pulsing and steady trials mixed within each run, 24 equal-line
-   trials. Two runs of the person with a lean are enough for a first answer (plan in D78).
+   trials. Two runs of the person with a lean are enough for a first answer (plan in D78). First the display check of D81.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
@@ -128,6 +128,20 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D81 2026-12-30 (Barna: in most 1-frame trials it seemed that no figure was shown; "Can it be drawn in memory first, before
+  displaying the 2-arms object?"; 0.1.72, branch pulse-marker, preview only): `itPredraw` 1 (default) = figure and mask are drawn
+  on canvases in memory at the start of the fixation (ItFigure.prepare, warm) and only copied to the screen when due; 0 = drawn
+  when due (<= 0.1.71); 2 = half of the trials each way. Pixel-identical (4 masks, 6 figures, 2340 x 1080). Generating the 67 line pieces
+  takes next to no time; drawing them is the work: about 6 ms on a slowed-down test computer (black square 2.5 ms) of the 16.7 ms
+  frame, so a skipped figure looks unlikely, but a phone was not measured. New CSV columns it_predraw, it_fig_draw_ms, it_mask_draw_ms (script
+  time only; a browser cannot see the graphics chip's work or what the screen really showed).
+  CHECK WITHOUT CAMERA (filming is not possible for months): `?itPredraw=2&itWarmFrames=1&itEasyEvery=1&itWarmup=2&itTrials=38
+  &itEqual=0&breaks=0&itShortMm=5`, ID CHECK: 40 trials of 1 frame, line mask, half old and half new drawing, short line 5 mm
+  instead of 25 so that the figure is easy IF it is shown. READING (fixed before the run): nearly all right in both = the screen
+  showed the figures in both, so the earlier impression is masking (20/20 excludes more than about 28% missing figures, 40/40
+  more than about 14%, one-sided 95%); new clearly better than old = the old drawing lost figures; both near half = undecided
+  (the mask may hide even this figure, or both ways lose it).
+  Live runs stay comparable only if the check shows no difference between old and new drawing.
 - D79 2026-12-30 (Barna after his 0.1.69 run: "The pulsating marker was extremely distracting: both the magnitude of pulsation
   felt too large, and the time between pulsation and showing the object too short"; 0.1.70, branch pulse-marker, preview
   only): pulse 6 -> 7 mm (was 9) between 900 and 400 ms before the figure (was 500 to 100), so 500 instead of 400 ms long and
@@ -182,6 +196,9 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
   To settle when building: number of trials, durations, that they have no right answer and so stay out of the IT fit,
   Psi placement and the easy-trial and side checks in js/qc.js; CSV marking; REQ, tests, risk and change log.
   Considered, not planned: figure shifted left or right of the marker, naming a symbol at the centre, camera eye tracking.
+- D80 2026-12-30 (Barna: "change spaces in ID to _"): cleanId (js/qrpayload.js) turns each run of spaces inside a typed or
+  scanned ID into one underscore; spaces at the ends are dropped, so "ABC " and "ABC" stay the same person. Before, an ID
+  with a space was refused. Stored runs are not renamed. Branches with an older cleanId need main merged in.
 - D75 2026-12-29 (Barna after testing 0.1.67 on the S22: "No direct comparison is needed to the previous masks, use the
   one I most recently tested as the default. The other features I tested were also fine. Push those settings as
   default."): 0.1.67 goes live with itMask 4, progress bar and breaks. The planned ABBA runs against ?itMask=0 are
