@@ -528,7 +528,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 window.addEventListener('resize', () => { wheel?.resize(); layoutChanged = true; if (!$('scr-test').hidden) drawArrows(); });
 
 /** draws the fixation phase, `e` ms after its onset; 0.1.69 (D78): `pulse` = the mark pulses just before the figure */
-const fixFrame = pulse => e => (IT && pulse ? wheel.clear(true, pulseScale(cfg.itFixation - e)) : wheel.clear(true));
+const fixFrame = pulse => e => (IT && pulse ? wheel.clear(true, pulseScale(cfg.itFixation - e, cfg)) : wheel.clear(true));
 const roundPulse = i => cfg.itPulse === 1 || (cfg.itPulse === 2 && i % 2 === 1);   // demo and practice rounds
 /** runs `each(ms since the start)` on every display frame for ms */
 async function wait(ms, each) {
@@ -546,7 +546,9 @@ async function runOneIt(t) {
   wheel.clear(true);
   setButtons(true);            // DOM changes at fixation onset, never during the figure (see runOne)
   layoutChanged = false;
-  await wait(B.fixation, fixFrame(t.pulse));
+  // 0.1.70 (D79): time from fixation onset to the end of the wait and the longest frame interval in it (pulse included)
+  const drawFix = fixFrame(t.pulse); let fixLast = 0, fixGap = 0;
+  await wait(B.fixation, e => { fixGap = Math.max(fixGap, e - fixLast); fixLast = e; drawFix(e); });
   if (TOJ_OFF) await wait(t.tojOnMs, () => wheel.both());   // 0.1.50: both discs on, then they go one after the other
   const ts = []; let k = 0, resp = null, respAt = null, maskAt = null;
   respond = (r, at) => { if (maskAt !== null && resp === null) { resp = r; respAt = at; } };   // answers from mask onset
@@ -576,6 +578,7 @@ async function runOneIt(t) {
   const frameOk = rateOk && complete;
   const rec = state.session.record({
     response: resp, rtMs: (resp === 'cw' || resp === 'ccw') ? respAt - maskAt : null,
+    fixMs: IT ? fixLast : undefined, fixGapMs: IT ? fixGap : undefined,
     stimMs: shownMs, shownFrames, frames: { ...f, intervals: undefined },
     frameOk, frameTimes: ts.map(v => Math.round(v * 100) / 100),
   });

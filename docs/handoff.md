@@ -1,15 +1,15 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.67; previews 0.1.69 (branch pulse-marker, contains 0.1.68; decisions D77, D78 and the
+**CURRENT (2026-12-30): live 0.1.67; previews 0.1.70 (branch pulse-marker, contains 0.1.68; decisions D77-D79 and the
 test plan are in that branch's docs/handoff.md) and 0.1.68 (branch equal-lines). Test link for both questions:
-preview/pulse-marker/?itPulse=2&itEqual=12 , two runs of the person with a lean. Next free version 0.1.70, next free
-decision D79. Older "next free" notes below are history.**
+preview/pulse-marker/?itPulse=2&itEqual=12 , first one run by Barna, then two runs of the person with a lean. Next free
+version 0.1.72, next free decision D81 (0.1.71 / D80 taken by the participant ID change). Older "next free" notes below are history.**
 **NEXT STEPS, in the order Barna approved 2026-12-29 (D76). No app change before step 1 is done.**
 1. DONE 2026-12-30. When the 2026-12-30 runs (0.1.67, same settings) are in: the side-preference analysis with the fixed method, unchanged.
    Private repository wwit-data: `python3 -I analysis/side_correction/side_correction.py runs --from 2026-12-30`, then
    without `--from` for all runs together. Method and expectations: `analysis/side_correction/method.md` there.
 2. Preview with EQUAL-LINE trials, both kinds: both lines long and both lines short (D76). BUILT 2026-12-30 as 0.1.68, D77:
    branch equal-lines, preview/equal-lines/; its handoff.md holds the details and the reading plan. Not live.
-3. BUILT 2026-12-30 as 0.1.69 (D78): pulsing centre marker, off by default; tested together with step 2 on one link, because
+3. BUILT 2026-12-30 as 0.1.69, made gentler in 0.1.70 (D78, D79): pulsing centre marker, off by default; tested together with step 2 on one link, because
    Barna wants as few runs as possible.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
