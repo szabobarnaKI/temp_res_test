@@ -304,6 +304,7 @@ async function runPractice() {
     caption(null);
     if (state.aborted) break;
     wheel.clear(true); setButtons(true); layoutChanged = false;
+    prepare(cfg.itPredraw, dirs[i]);
     await wait(B.fixation, fixFrame(roundPulse(i)));
     if (TOJ_OFF) await wait(cfg.tojOnMs, () => wheel.both());
     let resp = null, maskAt = null, f = 0;
@@ -384,6 +385,7 @@ async function runDemo(thenPractice = true) {
     caption(t('demoStart', { i: i + 1, n }), 'info');
     await dwait(cfg.demoCaptionMs + 600, () => wheel.clear(false));
     caption(null); if (demoSkip || state.aborted) break;
+    prepare(cfg.itPredraw, dirs[i]);
     await dwait(B.fixation, fixFrame(roundPulse(i)));
     if (TOJ_OFF) await dwait(cfg.tojOnMs, () => wheel.both());
     let f = 0, maskAt = null;
@@ -528,7 +530,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 window.addEventListener('resize', () => { wheel?.resize(); layoutChanged = true; if (!$('scr-test').hidden) drawArrows(); });
 
 /** draws the fixation phase, `e` ms after its onset; 0.1.69 (D78): `pulse` = the mark pulses just before the figure */
-const fixFrame = pulse => e => (IT && pulse ? wheel.clear(true, pulseScale(cfg.itFixation - e, cfg)) : wheel.clear(true));
+const fixFrame = pulse => e => { if (IT && pulse) wheel.clear(true, pulseScale(cfg.itFixation - e, cfg)); else wheel.clear(true); if (IT) wheel.warm(); };
+/** 0.1.72 (D81): figure and mask of the coming trial in memory, before its fixation starts (IT only) */
+const prepare = (on, dir, equal) => { if (IT) { if (on) wheel.prepare(dir, equal); else wheel.unprepare(); } };
 const roundPulse = i => cfg.itPulse === 1 || (cfg.itPulse === 2 && i % 2 === 1);   // demo and practice rounds
 /** runs `each(ms since the start)` on every display frame for ms */
 async function wait(ms, each) {
@@ -547,10 +551,11 @@ async function runOneIt(t) {
   setButtons(true);            // DOM changes at fixation onset, never during the figure (see runOne)
   layoutChanged = false;
   // 0.1.70 (D79): time from fixation onset to the end of the wait and the longest frame interval in it (pulse included)
+  prepare(t.predraw, t.dir, t.equal);
   const drawFix = fixFrame(t.pulse); let fixLast = 0, fixGap = 0;
   await wait(B.fixation, e => { fixGap = Math.max(fixGap, e - fixLast); fixLast = e; drawFix(e); });
   if (TOJ_OFF) await wait(t.tojOnMs, () => wheel.both());   // 0.1.50: both discs on, then they go one after the other
-  const ts = []; let k = 0, resp = null, respAt = null, maskAt = null;
+  const ts = []; let k = 0, resp = null, respAt = null, maskAt = null, figDraw, maskDraw;
   respond = (r, at) => { if (maskAt !== null && resp === null) { resp = r; respAt = at; } };   // answers from mask onset
   for (;; k++) {
     const now = await raf();
@@ -558,8 +563,9 @@ async function runOneIt(t) {
     if (layoutChanged) { resp = 'interrupted'; break; }
     if (k <= N + 1) ts.push(now);   // before the answer check: a tap within one frame of the mask keeps the trial complete
     if (resp) break;
-    if (k < N) wheel.target(t.dir, t.equal);
-    else if (k === N) { wheel.mask(); maskAt = now; }   // TOJ: second disc onset (both on)
+    const d0 = performance.now();   // 0.1.72: script time of the first figure frame and of the mask onset
+    if (k < N) { wheel.target(t.dir, t.equal); if (k === 0) figDraw = performance.now() - d0; }
+    else if (k === N) { wheel.mask(); maskAt = now; maskDraw = performance.now() - d0; }   // TOJ: second disc onset (both on)
     else if (now - maskAt < B.holdMs) wheel.mask();
     else if (now - maskAt >= B.holdMs + B.timeout) { resp = 'timeout'; break; }
     else wheel.clear(false);
@@ -578,7 +584,7 @@ async function runOneIt(t) {
   const frameOk = rateOk && complete;
   const rec = state.session.record({
     response: resp, rtMs: (resp === 'cw' || resp === 'ccw') ? respAt - maskAt : null,
-    fixMs: IT ? fixLast : undefined, fixGapMs: IT ? fixGap : undefined,
+    fixMs: IT ? fixLast : undefined, fixGapMs: IT ? fixGap : undefined, figDrawMs: IT ? figDraw : undefined, maskDrawMs: IT ? maskDraw : undefined,
     stimMs: shownMs, shownFrames, frames: { ...f, intervals: undefined },
     frameOk, frameTimes: ts.map(v => Math.round(v * 100) / 100),
   });

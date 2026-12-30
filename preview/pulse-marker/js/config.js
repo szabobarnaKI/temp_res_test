@@ -1,6 +1,6 @@
 // Protocol defaults (design document section 5). Any value can be overridden for piloting
 // with URL query parameters, e.g. index.html?rampStart=480&denseA=20 ; overrides are written to the CSV.
-export const APP_VERSION = '0.1.70';
+export const APP_VERSION = '0.1.72';
 
 // 0.1.20 (Barna): "Upload to GitHub" button on the result screen -> proxy tools/upload-worker/worker.js.
 // url '' hides the button. key is NOT a secret (this code is public); it only keeps junk out.
@@ -74,6 +74,10 @@ export const DEFAULTS = Object.freeze({
   // PIECES (pattern mask): bars of the figure's line width, random length and orientation, seeded per mask, clipped
   // to the patch rectangle; breaks up the figure's shape (the square only hid it) without a part that continues a leg.
   itMask: 4,
+  // 0.1.72 (D81, Barna 2026-12-30: "Can it be drawn in memory first, before displaying the 2-arms object?"): 1 = figure and mask
+  // are drawn on canvases in memory at the start of the fixation and only copied to the screen when they are due (same
+  // pixels); 0 = drawn at the moment they are due (<= 0.1.71); 2 = half of the scored trials each way (check runs).
+  itPredraw: 1,
   itFix: 1,           // 0.1.38 (Barna): 0 = small cross before the figure, 1 = 6 mm bull's-eye + cross hair for the whole trial
   // 0.1.46 (Barna 2026-12-16: "add either a tutorial task of 5-6 choices that is slow ..."): itPractice slow practice
   // trials with feedback before the test, durations from itPracticeStart down to itPracticeEnd frames (geometric);
@@ -261,6 +265,7 @@ export function readConfig(search = (typeof location !== 'undefined' ? location.
     && (cfg.itSideBalance === 0 || cfg.itSideBalance === 1)
     && (cfg.itPulse === 0 || ((cfg.itPulse === 1 || cfg.itPulse === 2) && cfg.itFix === 1 && cfg.itPulseMm >= 6 && cfg.itPulseMm <= 12
       && cfg.itPulseGapMs >= 0 && cfg.itPulseGapMs + PULSE_MS <= cfg.itFixation))
+    && (cfg.itPredraw === 0 || cfg.itPredraw === 1 || cfg.itPredraw === 2)
     && int(cfg.itEqual) && cfg.itEqual >= 0 && (cfg.itEqual === 0 || cfg.itTrials >= 10 + 4 * cfg.itEqual))) {
     throw new Error('invalid inspection-time parameters in URL');
   }

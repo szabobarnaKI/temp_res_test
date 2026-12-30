@@ -2,8 +2,9 @@
 // Accepts a plain ID, a URL with ?pid= / ?id= / ?user_id=, or JSON {"pid": ...}.
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}$/;
 
+/** 0.1.71 (D80): spaces inside an ID become one underscore ("ABC 01" -> "ABC_01"); spaces at the ends are dropped. */
 export function cleanId(s) {
-  const t = String(s ?? '').trim();
+  const t = String(s ?? '').trim().replace(/\s+/g, '_');
   return ID_RE.test(t) ? t : null;
 }
 

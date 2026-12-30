@@ -50,6 +50,9 @@ export const TRIAL_COLS = [
   'it_pulse',
   // 0.1.70 (D79) IT: fixation before the figure, ms (last fixation frame after the first), and its longest frame interval
   'it_fix_ms', 'it_fix_max_gap_ms',
+  // 0.1.72 (D81) IT: 1 = figure and mask prepared in memory; script time (ms) of the first figure frame and of the mask onset
+  // (the time the app needs to give the drawing orders; the graphics chip's own work is not measurable in a browser)
+  'it_predraw', 'it_fig_draw_ms', 'it_mask_draw_ms',
 ];
 
 /** Fit columns are in deg/frame (fit.units 'dpf', 0.1.17). Primary since 0.1.17: speed_dpf, v50_dpf and its CI. */
@@ -81,7 +84,8 @@ export function trialRows(meta, attempts, fit) {
   const qc = runQc(meta, attempts, fit), q = qc.m;
   const eq = attempts.some(a => a.equal) ? equalSummary(attempts) : null;
   return attempts.map(a => ({
-    it_pulse: isIt && a.pulse !== undefined ? +a.pulse : undefined, it_fix_ms: a.fixMs, it_fix_max_gap_ms: a.fixGapMs, equal_lines: a.equal, eq_long_n: eq?.long.n, eq_long_right: eq?.long.right, eq_short_n: eq?.short.n, eq_short_right: eq?.short.right,
+    it_pulse: isIt && a.pulse !== undefined ? +a.pulse : undefined, it_fix_ms: a.fixMs, it_fix_max_gap_ms: a.fixGapMs,
+    it_predraw: isIt && a.predraw !== undefined ? +a.predraw : undefined, it_fig_draw_ms: a.figDrawMs, it_mask_draw_ms: a.maskDrawMs, equal_lines: a.equal, eq_long_n: eq?.long.n, eq_long_right: eq?.long.right, eq_short_n: eq?.short.n, eq_short_right: eq?.short.right,
     build_hash: meta.buildHash, url_overrides: meta.overrides, qc_version: qc.version, run_valid: qc.valid,
     qc_fail: flagString(qc, 'fail'), qc_warn: flagString(qc, 'warn'), qc_exact_share: q.exactShare,
     qc_max_off_frames: q.maxOffFrames, qc_incomplete_n: q.incompleteN, qc_easy_n: q.easyN, qc_easy_errors: q.easyErrors,
