@@ -68,7 +68,8 @@ export function runQc(meta, attempts, fit) {
     if (m.easyN && m.easyErrors / m.easyN > L.maxEasyErrorShare) add('EASY_ERRORS', 'fail', `${m.easyErrors}/${m.easyN}`);
     else if (m.easyErrors > 0) add('EASY_ERROR', 'warn', `${m.easyErrors}/${m.easyN}`);
     // answer side: 'cw' = left half / left button in all tests
-    const answered = valid.filter(a => a.response === 'cw' || a.response === 'ccw');
+    // 0.1.68: equal-line trials left out, so the share means the same as before (they have their own CSV columns)
+    const answered = valid.filter(a => !a.equal).filter(a => a.response === 'cw' || a.response === 'ccw');
     m.leftShare = answered.length ? answered.filter(a => a.response === 'cw').length / answered.length : NaN;
     if (m.leftShare < L.sideShareLo || m.leftShare > L.sideShareHi) add('SIDE_BIAS', 'warn', round(m.leftShare));
     if (all.some(a => a.flipped)) add('ANSWERS_SWAPPED', 'warn');

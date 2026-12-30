@@ -1,6 +1,6 @@
 // Protocol defaults (design document section 5). Any value can be overridden for piloting
 // with URL query parameters, e.g. index.html?rampStart=480&denseA=20 ; overrides are written to the CSV.
-export const APP_VERSION = '0.1.67';
+export const APP_VERSION = '0.1.68';
 
 // 0.1.20 (Barna): "Upload to GitHub" button on the result screen -> proxy tools/upload-worker/worker.js.
 // url '' hides the button. key is NOT a secret (this code is public); it only keeps junk out.
@@ -93,6 +93,11 @@ export const DEFAULTS = Object.freeze({
   itTrials: 78,       // trials after the warm-up (0.1.54: 78, total still 80, about 4 min; sim: 60 gave SD ~30%, 80 ~18%)
   itEasyEvery: 16,    // 0.1.54 (Barna, D61; was 8): every 16th main trial is an easy one (6 easy of 80 incl. warm-up, was 13) (motivation, lapse rate); 0 = off
   itSideBalance: 1,  // 0.1.58 (Barna, D65): long side balanced at EVERY duration (left/right pair per frame count); 0 = over the run only (<= 0.1.57)
+  // 0.1.68 (D77, Barna 2026-12-29 "Introduce the equal lines after tomorrow's runs"): trials with two EQUALLY long lines,
+  // itEqual with both lines long (30 mm) + itEqual with both short (itShortMm), spread over the main trials. No right
+  // answer: never in the IT estimate, the placement or the easy-trial / side checks; they only show which side is
+  // answered. On top of the 80 scored trials. 0 = none (<= 0.1.67).
+  itEqual: 6,
   itMaxFrames: 30,    // longest duration Psi may choose (500 ms at 60 Hz)
   itFixation: 1000,   // ms fixation cross before the figure
   itMaskMs: 500,      // ms backward mask after the figure
@@ -241,7 +246,8 @@ export function readConfig(search = (typeof location !== 'undefined' ? location.
     && cfg.itBetaMax > cfg.itBetaMin && cfg.itBetaN >= 2 && cfg.itPsiLapse >= 0 && cfg.itPsiLapse < 0.5
     && (cfg.itShape === 0 || cfg.itShape === 1) && (cfg.itFix === 0 || cfg.itFix === 1) && (cfg.itMask === 0 || cfg.itMask === 1 || cfg.itMask === 3 || cfg.itMask === 4) && cfg.itTiltDeg >= 0 && cfg.itTiltDeg <= 30 && cfg.itLineMm > 0 && cfg.itLineMm <= 6 && cfg.itShortMm > 0 && cfg.itShortMm < 30
     && cfg.itLapseMax >= 0 && cfg.itLapseMax < 0.5 && cfg.itLapseStep > 0 && cfg.itEasyEvery >= 0
-    && (cfg.itSideBalance === 0 || cfg.itSideBalance === 1))) {
+    && (cfg.itSideBalance === 0 || cfg.itSideBalance === 1)
+    && int(cfg.itEqual) && cfg.itEqual >= 0 && (cfg.itEqual === 0 || cfg.itTrials >= 10 + 4 * cfg.itEqual))) {
     throw new Error('invalid inspection-time parameters in URL');
   }
   if (!(cfg.rampStart < halfSpacingDeg(cfg.dots))) {

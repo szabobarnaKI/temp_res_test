@@ -1,5 +1,6 @@
 // CSV export, one row per stimulus presentation (Stata: import delimited).
 import { runQc, flagString } from './qc.js';
+import { equalSummary } from './it.js';
 const fmt = v => {
   if (v === null || v === undefined || (typeof v === 'number' && !Number.isFinite(v))) return '';
   if (typeof v === 'boolean') return v ? '1' : '0';
@@ -42,6 +43,9 @@ export const TRIAL_COLS = [
   'os_version', 'browser_version',
   // 0.1.62 (D69): length of the break just before this trial (empty = no break)
   'break_before_ms',
+  // 0.1.68 (D77) equal-line trials: 'long' / 'short' = both lines that long (match, long_side, true_dir empty), and per
+  // run the valid ones and the answers "right" of each kind
+  'equal_lines', 'eq_long_n', 'eq_long_right', 'eq_short_n', 'eq_short_right',
 ];
 
 /** Fit columns are in deg/frame (fit.units 'dpf', 0.1.17). Primary since 0.1.17: speed_dpf, v50_dpf and its CI. */
@@ -71,7 +75,9 @@ export function trialRows(meta, attempts, fit) {
   const tf = v => (fit?.units === 'tojframes' ? v : undefined);
   const toRpm = v => (Number.isFinite(v) && f.hz > 0 ? v * f.hz / 6 : undefined);
   const qc = runQc(meta, attempts, fit), q = qc.m;
+  const eq = attempts.some(a => a.equal) ? equalSummary(attempts) : null;
   return attempts.map(a => ({
+    equal_lines: a.equal, eq_long_n: eq?.long.n, eq_long_right: eq?.long.right, eq_short_n: eq?.short.n, eq_short_right: eq?.short.right,
     build_hash: meta.buildHash, url_overrides: meta.overrides, qc_version: qc.version, run_valid: qc.valid,
     qc_fail: flagString(qc, 'fail'), qc_warn: flagString(qc, 'warn'), qc_exact_share: q.exactShare,
     qc_max_off_frames: q.maxOffFrames, qc_incomplete_n: q.incompleteN, qc_easy_n: q.easyN, qc_easy_errors: q.easyErrors,
@@ -84,7 +90,7 @@ export function trialRows(meta, attempts, fit) {
     order: a.order, trial: a.index, attempt: a.attempt, added_level: !!a.added, level_phase: a.phase || 'base',
     interval_lo_dpf: a.intLo, interval_hi_dpf: a.intHi, speed_dpf: a.dpf,
     speed_rpm: a.speed / 6, speed_dps: a.speed,
-    true_dir: a.dir === 1 ? 'cw' : 'ccw', response: a.response, match: a.match, rt_ms: a.rtMs,
+    true_dir: a.equal ? undefined : a.dir === 1 ? 'cw' : 'ccw', response: a.response, match: a.match, rt_ms: a.rtMs,
     stim_ms: a.stimMs, n_frames: a.frames?.nFrames, mean_hz: a.frames?.meanHz,
     median_interval_ms: a.frames?.medianMs, max_interval_ms: a.frames?.maxMs,
     max_gap_frame: a.frames?.maxGapFrame,
@@ -97,7 +103,7 @@ export function trialRows(meta, attempts, fit) {
     fit_warnings: (f.warnings ?? []).join('; '), high_n: highN, high_match_share: highShare, response_flipped: attempts.some(x => x.flipped),
     psi_v50_mean_dpf: isIt || isToj ? undefined : a.psiMean, psi_v50_sd_dpf: isIt || isToj ? undefined : a.psiSd, probe_n: probeN, probe_match_share: probeShare,
     test: isToj ? 'toj' : isIt ? 'it' : 'wheel', it_frames: a.itFrames, it_frames_shown: isToj ? undefined : a.shownFrames, it_shown_ms: isIt ? a.stimMs : undefined,
-    long_side: a.itFrames ? (a.dir === 1 ? 'left' : 'right') : undefined,
+    long_side: a.itFrames && !a.equal ? (a.dir === 1 ? 'left' : 'right') : undefined,
     it_est_frames: isIt ? f.it : undefined, it_lo_frames: isIt ? f.itLo : undefined, it_hi_frames: isIt ? f.itHi : undefined,
     it_est_ms: itMs(f.it), it_lo_ms: itMs(f.itLo), it_hi_ms: itMs(f.itHi), it_log_sd: isIt ? f.logItSd : undefined,
     it_slope: isIt ? f.slope : undefined, it_lapse: isIt ? f.lapse : undefined,

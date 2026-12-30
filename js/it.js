@@ -126,6 +126,23 @@ export function itEstimate(x, y, cfg) {
     validCurve: x.length >= cfg.itMinFit, warnings };
 }
 
+/** 0.1.68 (D77) where the equal-line trials go: [{ after: main trials placed before it, kind }]. The main trials after the
+ *  first EQUAL_LEAD are cut into 2n equal blocks with one equal-line trial at a random place in each, so two never follow
+ *  each other; every pair of blocks holds one of each kind in random order, so both kinds run through the whole test. */
+export const EQUAL_LEAD = 6;
+export function equalPlan(trials, n, rng) {
+  if (!n) return [];
+  const kinds = Array.from({ length: n }, () => shuffle(['long', 'short'], rng)).flat();
+  const w = Math.floor((trials - EQUAL_LEAD) / (2 * n));
+  return kinds.map((kind, i) => ({ kind, after: EQUAL_LEAD + i * w + Math.floor(rng() * w) }));
+}
+
+/** equal-line trials of a run: valid trials and answers "right" per kind */
+export function equalSummary(attempts) {
+  const s = k => { const v = attempts.filter(a => a.valid && a.equal === k); return { n: v.length, right: v.filter(a => a.response === 'ccw').length }; };
+  return { long: s('long'), short: s('short') };
+}
+
 /** Session: itWarmup easy trials (itWarmFrames), then itTrials trials: every itEasyEvery-th an easy one (keeps elderly
  *  participants motivated and informs the lapse rate), the rest placed by Psi-marginal.
  *  Long side: 0.1.58 (D65, Barna 2026-12-21 "Implement alternative 4"): balanced PER DURATION. Each planned frame count
@@ -133,12 +150,15 @@ export function itEstimate(x, y, cfg) {
  *  trial and a side bias cannot fall unevenly on the durations Psi uses most. itSideBalance 0 = one bag for the whole
  *  run (0.1.57 and earlier: balanced over the run only). Re-shown invalid trials keep their side.
  *  dir +1 = longer leg on the LEFT (left half = button 'cw' in app.js), -1 = right. Invalid trials (dropped frame
- *  during the target, timeout, interruption) are shown again at the end (base Session). */
+ *  during the target, timeout, interruption) are shown again at the end (base Session).
+ *  0.1.68 (D77): plus 2 x itEqual EQUAL-LINE trials (`equal` 'long' | 'short', dir 0, match null), see equalPlan. */
 export class ItSession extends Session {
   constructor(cfg, rng = Math.random, hz = 60, psiFactory = makeItPsi) {
     super([], cfg, rng);
     this.hz = hz; this.psi = psiFactory(cfg); this.used = 0; this.placed = 0; this.bags = new Map();
-    this.total = cfg.itWarmup + cfg.itTrials;
+    this.mainTotal = cfg.itWarmup + cfg.itTrials;
+    this.equalPlan = equalPlan(cfg.itTrials, cfg.itEqual ?? 0, this.rng); this.equalAdded = 0;
+    this.total = this.mainTotal + this.equalPlan.length;
     for (let i = 0; i < cfg.itWarmup; i++) this.add(cfg.itWarmFrames, 'warmup');
   }
   get ceiling() { return Infinity; }
@@ -161,23 +181,31 @@ export class ItSession extends Session {
       startPhase: 0, psiMean: s ? Math.exp(s.logAMean) : undefined, psiSd: s ? s.logASd : undefined });
     this.placed++;
   }
+  /** equal-line trial at the duration the placement would choose now, so it looks like the trials around it */
+  addEqual(kind) {
+    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, index: this.nextIndex++, attempt: 1, added: true,
+      phase: `equal_${kind}`, startPhase: 0 });
+    this.equalAdded++;
+  }
   /** feed valid answers not yet in the placement posterior */
   sync() {
     for (; this.used < this.attempts.length; this.used++) {
       const a = this.attempts[this.used];
-      if (a.valid) this.psi.update(a.shownFrames ?? a.itFrames, a.match);   // 0.1.45: duration actually shown
+      if (a.valid && !a.equal) this.psi.update(a.shownFrames ?? a.itFrames, a.match);   // 0.1.45: duration actually shown
     }
   }
   extend() {
     this.sync();
-    if (this.placed >= this.total) return false;
+    const e = this.equalPlan[this.equalAdded];
+    if (e && this.placed - this.cfg.itWarmup === e.after) { this.addEqual(e.kind); return true; }
+    if (this.placed >= this.mainTotal) return false;
     const k = this.placed - this.cfg.itWarmup + 1;   // 1-based number among the main trials
     if (this.cfg.itEasyEvery > 0 && k % this.cfg.itEasyEvery === 0) this.add(this.cfg.itWarmFrames, 'easy');
     else this.add(this.psi.next().x, 'psi');
     return true;
   }
   fitData() {
-    const v = this.attempts.filter(a => a.valid);
+    const v = this.attempts.filter(a => a.valid && !a.equal);
     return { x: v.map(a => a.shownFrames ?? a.itFrames), y: v.map(a => a.match) };
   }
 }
@@ -229,17 +257,18 @@ export class ItFigure extends Wheel {
     if (!g.fix) return super.clear(fix);
     this._fix(this._g(), g);
   }
-  /** dir +1: longer leg on the left. 0.1.37: with fig.tiltDeg > 0 the legs diverge (open Lambda; Barna: parallel
+  /** equal 'long' | 'short' (0.1.68): both legs that length, whatever dir. dir +1: longer leg on the left. 0.1.37: with fig.tiltDeg > 0 the legs diverge (open Lambda; Barna: parallel
    *  black lines are hard to focus on with both eyes). Each leg is drawn in its own frame: origin at its top, y along
    *  the leg; the left leg turns clockwise on screen (its foot goes left), the right leg counter-clockwise. */
   _leg(ctx, g, side, fn) {
     ctx.save(); ctx.translate(side * g.gapMm / 2, -g.longMm / 2); ctx.rotate(-side * g.tiltDeg * Math.PI / 180);
     fn(); ctx.restore();
   }
-  target(dir) {
+  target(dir, equal) {
     this._noise = null; this._lines = null;   // a new noise / line pattern for the mask that follows this figure
     const g = this.o.fig ?? IT_FIGURE, ctx = this._g(), w = g.lineMm;
-    const len = { [-1]: dir === 1 ? g.longMm : g.shortMm, [1]: dir === 1 ? g.shortMm : g.longMm };
+    const eq = equal === 'long' ? g.longMm : g.shortMm;
+    const len = equal ? { [-1]: eq, [1]: eq } : { [-1]: dir === 1 ? g.longMm : g.shortMm, [1]: dir === 1 ? g.shortMm : g.longMm };
     ctx.fillRect(-g.gapMm / 2 - w / 2, -g.longMm / 2, g.gapMm + w, w);   // cross bar
     for (const side of [-1, 1]) this._leg(ctx, g, side, () => ctx.fillRect(-w / 2, 0, w, len[side]));
     if (g.fix) this._fix(ctx, g);

@@ -15,6 +15,7 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-V2 | build_hash matches the shipped files | build: fingerprint up to date |
 | REQ-V3 | CSV rows carry the real OS and browser version where the browser gives them; a run never depends on it | screen: "OS and browser version"; qc: CSV columns |
 | REQ-B1 | IT: at every planned duration the long side differs between left and right by at most one trial; run total within +-2 | it: "long side balanced at every duration" |
+| REQ-E1 | IT equal-line trials: 6 of each kind spread over the run, marked in the CSV, without effect on placement, estimate or QC; `itEqual` 0 = no such trials | it: "equal-line trials" |
 | REQ-S4 | IT line-piece mask (default): 45-65% black over the patch, reproducible per run, new per figure, identical for both answers | it: "line-piece mask" |
 | REQ-S3 | IT solid square mask (`itMask` 3; default 0.1.61-0.1.66): one black rectangle covering the whole figure, no checks, identical for both answers | it: "solid square mask", "noise mask" (coverage) |
 | REQ-S1 | IT mask covers both lines and the bar at every shape, does not depend on the long side, is reproducible per run | it: "noise mask" |

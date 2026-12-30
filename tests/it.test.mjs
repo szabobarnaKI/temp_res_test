@@ -75,7 +75,7 @@ test('IT session (0.1.58, D65): long side balanced at every duration, run total 
 });
 
 test('IT session: invalid trials are shown again, not counted', () => {
-  const { cfg: c } = readConfig('?test=1&itTrials=8&itWarmup=2');
+  const { cfg: c } = readConfig('?test=1&itTrials=8&itWarmup=2&itEqual=0');
   const s = new ItSession(c, mulberry32(1), 60);
   s.record({ frameOk: false, rtMs: 500, frames: {}, response: 'cw' });   // dropped frame
   let n = 1;
@@ -84,7 +84,7 @@ test('IT session: invalid trials are shown again, not counted', () => {
 });
 
 test('IT session (0.1.45): a trial with a dropped frame counts at the duration actually shown', () => {
-  const { cfg: c } = readConfig('?test=1&itTrials=4&itWarmup=1');
+  const { cfg: c } = readConfig('?test=1&itTrials=4&itWarmup=1&itEqual=0');
   const s = new ItSession(c, mulberry32(2), 60);
   const t = s.next();
   s.record({ frameOk: true, shownFrames: t.itFrames + 1, rtMs: 500, frames: { gaps: 1 }, response: 'cw' });
@@ -189,4 +189,60 @@ test('IT line-piece mask (0.1.65, D72): about half black over the patch, reprodu
     drawn.push(ops.join('|'));
   }
   assert.equal(drawn[0], drawn[1]);
+});
+
+test('IT equal-line trials (0.1.68, D77): spread, both kinds, never in the estimate, placement or checks', async () => {
+  const { equalPlan, equalSummary, EQUAL_LEAD, ItFigure, itFigureFrom } = await import('../js/it.js');
+  const { runQc } = await import('../js/qc.js');
+  const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
+  const { cfg: c } = readConfig('?test=1');
+  assert.equal(c.itEqual, 6);
+  for (const bad of ['-1', '1.5', '40']) assert.throws(() => readConfig(`?test=1&itEqual=${bad}`));
+  for (let seed = 1; seed <= 200; seed++) {
+    const p = equalPlan(c.itTrials, c.itEqual, mulberry32(seed));
+    assert.equal(p.length, 12);
+    assert.equal(p.filter(e => e.kind === 'long').length, 6);
+    p.forEach((e, i) => assert.ok(e.after >= EQUAL_LEAD && e.after < c.itTrials && (i === 0 || e.after > p[i - 1].after)));
+    for (let i = 0; i < 12; i += 2) assert.notEqual(p[i].kind, p[i + 1].kind);
+  }
+  const run = (cc, always) => {
+    const s = new ItSession(cc, mulberry32(9), 60), sim = mulberry32(77); let first = true;
+    while (!s.done) {
+      const t = s.next();
+      if (t.equal && first) { first = false; s.record({ response: 'timeout', frameOk: true, rtMs: null, frames: {} }); continue; }   // shown again
+      const right = t.equal ? always === 'right' : sim() < (t.dir === -1 ? pCorrect(t.itFrames, 3, 3, 0) : 1 - pCorrect(t.itFrames, 3, 3, 0));
+      s.record({ response: right ? 'ccw' : 'cw', shownFrames: t.itFrames, frameOk: true, rtMs: 500, frames: { medianHz: 60 } });
+    }
+    return s;
+  };
+  const a = run(c, 'right'), b = run(c, 'left');
+  assert.equal(a.total, 92); assert.equal(a.attempts.length, 93);   // one repeated after the time-out
+  const eq = a.attempts.filter(t => t.equal && t.valid);
+  assert.equal(eq.length, 12);
+  assert.ok(eq.every(t => t.match === null && t.dir === 0));
+  // what is answered on them changes nothing: same durations, same estimate, same checks
+  assert.deepEqual(a.attempts.map(t => t.itFrames), b.attempts.map(t => t.itFrames));
+  const fa = a.fitData(), fb = b.fitData();
+  assert.equal(fa.x.length, 80); assert.deepEqual(fa, fb);
+  assert.equal(a.psi.nObs, 80);
+  const fit = itEstimate(fa.x, fa.y, c), meta = { protocol: JSON.stringify(c), buildHash: 'x', calibHz: 60 };
+  const qa = runQc(meta, a.attempts, fit), qb = runQc(meta, b.attempts, fit);
+  assert.deepEqual(qa, qb); assert.equal(qa.m.easyN, 6);
+  assert.deepEqual(equalSummary(a.attempts), { long: { n: 6, right: 6 }, short: { n: 6, right: 6 } });
+  assert.deepEqual(equalSummary(b.attempts), { long: { n: 6, right: 0 }, short: { n: 6, right: 0 } });
+  // CSV: marked, without a side or a right answer
+  const rows = trialRows(meta, a.attempts, fit), r = rows.filter(x => x.equal_lines);
+  assert.equal(r.length, 13);
+  assert.ok(r.every(x => x.long_side === undefined && x.true_dir === undefined && x.match === null && x.level_phase === `equal_${x.equal_lines}`));
+  assert.ok(rows.every(x => x.eq_long_n === 6 && x.eq_short_right === 6));
+  for (const k of ['equal_lines', 'eq_long_n', 'eq_long_right', 'eq_short_n', 'eq_short_right']) assert.ok(TRIAL_COLS.includes(k));
+  // itEqual 0 = the 0.1.67 run
+  const z = run({ ...c, itEqual: 0 }); assert.equal(z.total, 80); assert.ok(z.attempts.every(t => !t.equal));
+  // drawing: both legs the same length, long or short
+  for (const [kind, mm] of [['long', 30], ['short', c.itShortMm]]) {
+    const legs = [], g = itFigureFrom(c), fig = Object.create(ItFigure.prototype); let inLeg = false;
+    fig.o = { fig: g }; fig._fix = () => {};
+    fig._g = () => ({ save() { inLeg = true; }, restore() { inLeg = false; }, translate() {}, rotate() {}, fillRect(x, y, w, h) { if (inLeg) legs.push(h); } });
+    fig.target(0, kind); assert.deepEqual(legs, [mm, mm]);
+  }
 });

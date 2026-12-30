@@ -394,6 +394,15 @@ invalid (Section 9).
 
 **Minimum data.** A result is shown only if at least 20 valid trials exist (`itMinFit`).
 
+**Equal-line trials (0.1.68, D77, `itEqual` = 6; preview).** Twelve further trials show the figure with two equally long
+lines: 6 with both long (30 mm) and 6 with both short (25 mm). They have no right answer. The main trials after the first
+6 are cut into 12 equal blocks, with one equal-line trial at a random place in each, so two never follow each other. The
+two kinds alternate in random pairs. Each uses the duration the placement would choose at that moment, so it looks like the
+trials around it. They enter neither the estimate nor the placement, the easy-trial check or the answer-side check, and
+`itEqual=0` gives exactly the 0.1.67 run. Purpose: a lean to one side in both kinds points to a favourite answer side; a
+lean only with both lines long points to unequal seeing (for example gaze beside the fixation mark). They are read over
+several runs of one person, because 6 trials of a kind say little.
+
 ## 12. Psychometric model and estimate
 
 **Model.** For a presentation time of *x* frames, the probability of a correct answer is
@@ -502,7 +511,9 @@ Each run produces two CSV files, named `wwit_<participant ID>_<phone ID>_<start 
 
 Wagon-wheel columns (`speed_*`, `v50_*`, ...) are empty in IT runs.
 
-Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
+Since 0.1.68 also `equal_lines` (`long` / `short` on equal-line trials, whose `match`, `long_side` and `true_dir` are
+empty) and, per run, `eq_long_n`, `eq_long_right`, `eq_short_n`, `eq_short_right` (valid trials, answers "right").
+Analyses of right and wrong answers must leave these rows out. Since 0.1.62 also `break_before_ms` (length of the break just before the trial, empty = none).
 
 **Frames file**: one row per display frame of every trial (`t_ms`, `interval_ms`), for independent timing checks.
 
@@ -537,6 +548,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itLineMm` | 3 | line width, mm |
 | `itShape` / `itTiltDeg` | 1 / 12 | diverging lines, outward tilt in degrees (0 = parallel Pi) |
 | `itFix` | 1 | bull's-eye for the whole trial (0 = small cross before the target only) |
+| `itEqual` | 6 | equal-line trials per kind (both long, both short), not scored; 0 = none (<= 0.1.67) |
 | `itMask` | 4 | backward mask: 4 = random line pieces (0.1.65); 3 = solid black rectangle (0.1.61); 1 = random check patch (0.1.59); 0 = two lightning bars (<= 0.1.58) |
 | `itFixation` | 1000 | fixation, ms |
 | `itMaskMs` | 500 | mask, ms |
@@ -572,8 +584,8 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 - **Side bias.** Some participants prefer one answer when unsure. The 2AFC model assumes no bias; a weak bias
   shifts the estimate only a little, a strong one more. A correction from the same run's data (one side term c) is under
   evaluation (D76 in `docs/handoff.md`): in simulation it overshoots and makes repeats less alike at 80 trials. A side
-  difference can also come from seeing (gaze off the marker), not only from answering; equal-line trials are planned to
-  separate the two. Since 0.1.58 the sides are balanced at every duration, so a bias falls equally on both sides at each
+  difference can also come from seeing (gaze off the marker), not only from answering; the equal-line
+  trials (0.1.68, Section 11) are meant to separate the two. Since 0.1.58 the sides are balanced at every duration, so a bias falls equally on both sides at each
   duration and per-side or bias-term re-scoring (signal detection d' and criterion c) is not distorted by an uneven
   side mix.
 - **Floor in young fast observers.** With a 25 mm short line young adults are off the floor, but the fastest may
@@ -603,6 +615,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.68 | 2026-12-30 | 12 equal-line trials (6 both long, 6 both short), not scored (preview) | D77 |
 | 0.1.67 | 2026-12-29 | 0.1.64, 0.1.65 and 0.1.66 combined: line-piece mask, progress bar, breaks, OS/browser columns; live | D74, D75 |
 | 0.1.66 | 2026-12-26 | OS and full browser version in the CSV (measurement unchanged) | D73 |
 | 0.1.65 | 2026-12-25 | IT mask = random line pieces (solid rectangle left the developer at the 1-frame floor) | D72 |

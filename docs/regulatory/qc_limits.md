@@ -24,3 +24,6 @@ recorded only. Limits are pre-specified constants; they are provisional until th
 
 Open: the fail limits are judgement, not data. Check them against all pilot runs (how many would have failed) before
 the first study; any change = QC_VERSION 2.
+
+0.1.68 (D77): limits unchanged (QC_VERSION 1). Unscored equal-line trials count in the timing and completeness checks,
+not in the easy-trial and answer-side checks.

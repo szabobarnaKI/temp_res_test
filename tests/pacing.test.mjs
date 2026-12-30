@@ -28,12 +28,13 @@ test('D69 break positions: two breaks cut 80 trials into 27 + 26 + 27', () => {
 });
 
 test('D69 bar never goes back and ends full, breaks come once each, with repeated trials (IT and TOJ)', () => {
-  for (const [S, c] of [[ItSession, cfg], [TojSession, readConfig('?test=2').cfg]]) {
+  // 0.1.68: IT has 92 trials (80 + 12 with equal lines), TOJ 80
+  for (const [S, c, at] of [[ItSession, cfg, [31, 61]], [TojSession, readConfig('?test=2').cfg, [27, 53]]]) {
     const { s, shares, breaks } = run(S, c, 5, () => 'cw');
     assert.ok(s.attempts.some(a => a.requeued));
     shares.forEach((v, i) => assert.ok(v >= (shares[i - 1] ?? 0) && v <= 1));
     assert.equal(shares.at(-1), 1);
-    assert.deepEqual(breaks, [27, 53]);
+    assert.deepEqual(breaks, at);
   }
 });
 

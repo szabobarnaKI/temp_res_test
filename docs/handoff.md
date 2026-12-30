@@ -1,10 +1,12 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-29): live 0.1.67. Next free version 0.1.68, next free decision D77. Older "next free" notes below are history.**
-**NEXT STEPS, in the order Barna approved 2026-12-29 (D76). No app change before step 1 is done.**
-1. When the 2026-12-30 runs (0.1.67, same settings) are in: the side-preference analysis with the fixed method, unchanged.
-   Private repository wwit-data: `python3 -I analysis/side_correction/side_correction.py runs --from 2026-12-30`, then
-   without `--from` for all runs together. Method and expectations: `analysis/side_correction/method.md` there.
-2. Preview with EQUAL-LINE trials, both kinds: both lines long and both lines short (not built yet; see D76).
+**CURRENT (2026-12-30): live 0.1.67; preview 0.1.68 (branch equal-lines, preview/equal-lines/). Next free version 0.1.69,
+next free decision D78. Older "next free" notes below are history.**
+**NEXT STEPS, in the order Barna approved 2026-12-29 (D76).**
+1. DONE 2026-12-30: side-preference analysis of the 12-30 runs with the fixed method (private repository wwit-data,
+   `analysis/side_correction/method.md`). The correction moves the level of a person with a preference but does not make
+   repeats agree better; recommendation unchanged: keep the app's score, report the preference as a flag.
+2. RUNNING: equal-line trials (0.1.68, D77). Collect about 5 runs per person of interest on the preview, then read the
+   answers per kind (plan in D77). Barna decides whether they go live.
 3. Separately, after step 2: preview with a centre marker that shrinks or pulses just before the figure (guides the gaze).
    Not in the same build as step 2, so that each effect can be told apart.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
@@ -124,6 +126,16 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D77 2026-12-30 (Barna: "Introduce the equal lines after tomorrow's runs"; 0.1.68, branch equal-lines, preview only):
+  12 equal-line trials per IT run on top of the 80: 6 with both lines long (30 mm), 6 with both short (25 mm); `itEqual`
+  per kind, 0 = the 0.1.67 run exactly. Number, spacing and durations chosen by Claude, open to Barna. One at a random
+  place in each of 12 equal blocks of the main trials (after the first 6), kinds in random pairs, each at the duration
+  the placement would choose at that moment. No right answer (match empty): never in the IT fit, placement, easy-trial or
+  side checks; not shown to the person. CSV: equal_lines, eq_long_n/right, eq_short_n/right. About 40 s longer.
+  READING (fixed before any data; answers "right" per kind, person's runs added up, exact binomial test against 1/2):
+  lean in both kinds of similar size = preference (or a line that only looks longer); lean only with both LONG = gaze or
+  seeing; no lean in either while the side difference in the 80 trials remains = seeing. Power for a 75% lean at the 5%
+  level: 39% with 12 trials of a kind (2 runs), 61% with 24 (4 runs), 80% with 30 (5 runs), so ONE run says little.
 - D76 2026-12-29 (Barna: correction "solely based on the same run's data, without pooling with earlier measurements";
   "Introduce the equal lines after tomorrow's runs"; yes to the order in NEXT STEPS). SIDE PREFERENCE. Some testers are
   much more often right when the longer line is on one side. Calculation only so far, scoring unchanged.

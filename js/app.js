@@ -12,7 +12,7 @@ import { t, num, LANG, LANGS, LANG_NAMES, applyStatic, chooseLang } from './i18n
 import { flagSvg } from './flags.js';
 import { BUILD_HASH } from './build.js';
 import { runQc, flagString, overrideString } from './qc.js';
-import { ItSession, ItFigure, itEstimate, itIconPath, pCorrect, itFigureFrom } from './it.js';
+import { equalSummary, ItSession, ItFigure, itEstimate, itIconPath, pCorrect, itFigureFrom } from './it.js';
 import { progressShare, breakDue } from './pacing.js';
 import { TojSession, TojFigure, tojResult, tojIconSvg, pLeft, pAbs, tojFigureFrom } from './toj.js';
 
@@ -53,7 +53,7 @@ const B = TOJ
     n: cfg.tojWarmup + cfg.tojTrials, frames: t => t.tojFrames }
   : { fig: IT_FIGURE, Figure: ItFigure, fixation: cfg.itFixation, holdMs: cfg.itMaskMs, timeout: cfg.itTimeout,
     practice: cfg.itPractice, pStart: cfg.itPracticeStart, pEnd: cfg.itPracticeEnd, fbMs: cfg.itPracticeFeedbackMs,
-    n: cfg.itWarmup + cfg.itTrials, frames: t => t.itFrames };
+    n: cfg.itWarmup + cfg.itTrials + 2 * cfg.itEqual, frames: t => t.itFrames };
 if (IT) {
   for (const [k, v] of [['instr1', 'itInstr1'], ['instr3', 'itInstr3']])
     document.querySelector(`[data-i18n="${k}"]`)?.setAttribute('data-i18n', v);
@@ -552,7 +552,7 @@ async function runOneIt(t) {
     if (layoutChanged) { resp = 'interrupted'; break; }
     if (k <= N + 1) ts.push(now);   // before the answer check: a tap within one frame of the mask keeps the trial complete
     if (resp) break;
-    if (k < N) wheel.target(t.dir);
+    if (k < N) wheel.target(t.dir, t.equal);
     else if (k === N) { wheel.mask(); maskAt = now; }   // TOJ: second disc onset (both on)
     else if (now - maskAt < B.holdMs) wheel.mask();
     else if (now - maskAt >= B.holdMs + B.timeout) { resp = 'timeout'; break; }
@@ -714,7 +714,7 @@ async function thanks(meta, attempts, fit) {
 
 const f2 = (v, d = 1) => num(v, d);   // 0.1.30: decimal comma in sv/nb/da/hu
 function renderResult(meta, attempts, fit) {
-  const valid = attempts.filter(a => a.valid);
+  const valid = attempts.filter(a => a.valid && !a.equal);   // 0.1.68: equal-line trials have no right answer, not in the plot
   if (fit.units === 'itframes') return renderItResult(meta, attempts, fit, valid);
   if (fit.units === 'tojframes') return renderTojResult(meta, attempts, fit, valid);
   const ci = v => (Number.isFinite(v) ? f2(v, d) : t('open'));
@@ -866,6 +866,8 @@ function qcNotice(meta, attempts, fit) {
   const qc = runQc(meta, attempts, fit), el = $('res-main');
   if (!qc.valid) el.insertAdjacentHTML('beforeend', `<div class="bad" id="qc-fail">${t('qcFail')}</div>`);
   if (DEV) el.insertAdjacentHTML('beforeend', `<div class="small" id="qc-flags">QC v${qc.version}: ${qc.valid ? 'valid' : 'NOT valid'}${qc.flags.length ? ` · ${flagString(qc)}` : ''}</div>`);
+  if (DEV && attempts.some(a => a.equal)) { const e = equalSummary(attempts);
+    el.insertAdjacentHTML('beforeend', `<div class="small" id="eq-sum">Equal lines, answered right: long ${e.long.right}/${e.long.n}, short ${e.short.right}/${e.short.n}</div>`); }
   el.insertAdjacentHTML('beforeend', `<div class="small ruo">${t('researchOnly')}</div>`);
 }
 

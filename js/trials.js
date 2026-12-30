@@ -66,7 +66,8 @@ export class Session {
     else if (!outcome.frameOk) reason = 'dropped_frames';
     const valid = reason === '';
     // this.flipped (0.1.29): the person uses the arrows the opposite way round, so every answer is read reversed
-    const match = responded ? (((outcome.response === 'cw') === (t.dir === 1)) !== !!this.flipped ? 1 : 0) : null;
+    // 0.1.68 (D77): a trial with two equal lines has no right answer -> match stays null
+    const match = responded && !t.equal ? (((outcome.response === 'cw') === (t.dir === 1)) !== !!this.flipped ? 1 : 0) : null;
     const canRepeat = !valid && t.attempt <= this.cfg.maxRepeats && this.extraUsed < this.cfg.maxExtra;
     const rec = { ...t, ...outcome, match, flipped: !!this.flipped, valid, reason, order: this.attempts.length + 1,
       requeued: canRepeat, final: !canRepeat };
