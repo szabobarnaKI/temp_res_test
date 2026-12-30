@@ -16,7 +16,7 @@
 import { Session, shuffle } from './trials.js';
 import { Wheel } from './wheel.js';
 import { mulberry32 } from './trials.js';
-import { PULSE } from './config.js';
+import { PULSE_MS } from './config.js';
 
 export function logGrid(lo, hi, n) {
   return Float64Array.from({ length: n }, (_, k) => lo * Math.pow(hi / lo, n === 1 ? 0 : k / (n - 1)));
@@ -235,12 +235,12 @@ export const ZIG_MM = 1.6;
 // 0.1.65 (D72) line-piece mask: piece length range (mm), margin around the patch for centres (mm), summed piece area per
 // unit area (0.8 gives about 55% black after overlaps, measured in tests/it.test.mjs)
 export const LINE_MIN = 5, LINE_MAX = 14, LINE_PAD = 6, LINE_DENSITY = 0.8;
-// 0.1.69 (D78) pulse of the fixation mark (itPulse 1): between `from` and `to` ms before the figure it grows smoothly to
-// `peak` times its size and back. Over before the figure starts, so the mark is still and has its normal size for the last
-// 100 ms and for the whole figure; 9 mm at the peak, clear of where the legs appear; same on both sides (no answer cue).
-export function pulseScale(msLeft) {
-  if (!(msLeft < PULSE.from && msLeft > PULSE.to)) return 1;
-  return 1 + (PULSE.peak - 1) * Math.sin(Math.PI * (msLeft - PULSE.to) / (PULSE.from - PULSE.to)) ** 2;
+// 0.1.69 (D78) pulse of the fixation mark (itPulse 1 or 2): it grows smoothly to itPulseMm and back within PULSE_MS and is over
+// itPulseGapMs before the figure starts (0.1.70, D79), so the mark is still and has its normal size (6 mm) from then on and
+// for the whole figure. Clear of where the legs appear; same on both sides (no answer cue). Fixation time unchanged.
+export function pulseScale(msLeft, { itPulseMm, itPulseGapMs }) {
+  const u = (msLeft - itPulseGapMs) / PULSE_MS;
+  return u > 0 && u < 1 ? 1 + (itPulseMm / 6 - 1) * Math.sin(Math.PI * u) ** 2 : 1;
 }
 export function itFigureFrom(cfg = {}) {
   const lineMm = cfg.itLineMm ?? 3, shortMm = cfg.itShortMm ?? 25, tiltDeg = cfg.itShape === 1 ? (cfg.itTiltDeg ?? 12) : 0, fix = cfg.itFix ?? 0;

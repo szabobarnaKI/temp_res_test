@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.70 | 2026-12-30 | D79 | (preview) gentler pulse: 6 -> 7 mm, 900-400 ms before the figure; `itPulseMm`, `itPulseGapMs`; fixation timing in the CSV | no with the default; yes with `itPulse` 1 or 2 (not pooled with 0.1.69 pulse runs) |
 | 0.1.69 | 2026-12-30 | D78 | (preview) option `itPulse`: fixation mark pulses 500-100 ms before the figure; default off | no with the default; yes with `itPulse` 1 or 2 (do not pool with steady-mark runs) |
 | 0.1.68 | 2026-12-30 | D77 | (preview) 12 unscored equal-line trials per IT run (6 both long, 6 both short) | possible (run 92 instead of 80 trials, trials without an answer; estimate and placement unchanged) |
 | 0.1.67 | 2026-12-29 | D74, D75 | first live version with D69-D72: 0.1.64 + 0.1.65 + 0.1.66 in one build; nothing new | yes (stimulus D72, pacing D69/D71, vs live 0.1.66) |

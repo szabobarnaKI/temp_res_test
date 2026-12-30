@@ -1,15 +1,15 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.67; previews 0.1.69 (branch pulse-marker, preview/pulse-marker/, contains 0.1.68)
-and 0.1.68 (branch equal-lines, preview/equal-lines/). Next free version 0.1.70,
-next free decision D79. Older "next free" notes below are history.**
+**CURRENT (2026-12-30): live 0.1.67; previews 0.1.70 (branch pulse-marker, preview/pulse-marker/, contains 0.1.68)
+and 0.1.68 (branch equal-lines, preview/equal-lines/). Next free version 0.1.72,
+next free decision D81 (0.1.71 / D80 = participant ID change on main, other thread; merge it here). Older "next free" notes below are history.**
 **NEXT STEPS, in the order Barna approved 2026-12-29 (D76).**
 1. DONE 2026-12-30: side-preference analysis of the 12-30 runs with the fixed method (private repository wwit-data,
    `analysis/side_correction/method.md`). The correction moves the level of a person with a preference but does not make
    repeats agree better; recommendation unchanged: keep the app's score, report the preference as a flag.
 2. RUNNING: equal-line trials (0.1.68, D77). Number of runs and link: see step 3 (replaces the 5 runs planned in D77).
    Barna decides whether they go live.
-3. RUNNING alongside step 2 (Barna 2026-12-30: "Add the pulsing center marker as an option that is not yet default"): 0.1.69,
-   D78. One link for both questions, `?itPulse=2&itEqual=12`: pulsing and steady trials mixed within each run, 24 equal-line
+3. RUNNING alongside step 2 (Barna 2026-12-30: "Add the pulsing center marker as an option that is not yet default"): 0.1.70,
+   D78, D79. One link for both questions, `?itPulse=2&itEqual=12`: pulsing and steady trials mixed within each run, 24 equal-line
    trials. Two runs of the person with a lean are enough for a first answer (plan in D78).
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
@@ -128,6 +128,13 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D79 2026-12-30 (Barna after his 0.1.69 run: "The pulsating marker was extremely distracting: both the magnitude of pulsation
+  felt too large, and the time between pulsation and showing the object too short"; 0.1.70, branch pulse-marker, preview
+  only): pulse 6 -> 7 mm (was 9) between 900 and 400 ms before the figure (was 500 to 100), so 500 instead of 400 ms long and
+  growing about 4 times slower. New values chosen by Claude; adjustable in the link: `itPulseMm` (6-12), `itPulseGapMs` (0-500).
+  Fixation stays 1000 ms in every trial, pulse or not. New CSV columns it_fix_ms, it_fix_max_gap_ms. 0.1.69 pulse trials are
+  not pooled with later ones. No other tester runs it before Barna has tried it and is satisfied. A gentler pulse may also
+  guide the gaze less, so "lean unchanged" says even less about gaze. The rest of the plan in D78 is unchanged.
 - D78 2026-12-30 (Barna: "Add the pulsing center marker as an option that is not yet default. Can I test the equal length
   arms and pulsing center marker options so that their effect can be evaluated?"; 0.1.69, branch pulse-marker, on top of
   equal-lines, preview only; then "Try to minimize the number of necessary test runs", to preserve compliance): `itPulse`

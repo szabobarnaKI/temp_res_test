@@ -247,19 +247,21 @@ test('IT equal-line trials (0.1.68, D77): spread, both kinds, never in the estim
   }
 });
 
-test('0.1.69 fixation pulse: off by default, over before the figure, recorded, nothing else changes', async () => {
-  const { PULSE } = await import('../js/config.js'), { pulseScale, ItFigure, itFigureFrom } = await import('../js/it.js');
+test('0.1.70 fixation pulse: off by default, over before the figure, recorded, nothing else changes', async () => {
+  const { PULSE_MS } = await import('../js/config.js'), { pulseScale, ItFigure, itFigureFrom } = await import('../js/it.js');
   const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
   const off = readConfig('').cfg, { cfg: on, overrides } = readConfig('?itPulse=1');
   assert.equal(off.itPulse, 0); assert.equal(on.itPulse, 1); assert.deepEqual(overrides, { itPulse: 1 });
   assert.deepEqual({ ...on, itPulse: 0 }, off);   // equal lines and everything else the same in both conditions
-  for (const bad of ['itPulse=3', 'itPulse=0.5', 'itPulse=2&itFix=0', 'itPulse=1&itFix=0', 'itPulse=1&itFixation=300']) assert.throws(() => readConfig(`?${bad}`));
-  for (const ms of [1000, PULSE.from, PULSE.to, 50, 0, -20]) assert.equal(pulseScale(ms), 1);
-  assert.ok(Math.abs(pulseScale((PULSE.from + PULSE.to) / 2) - PULSE.peak) < 1e-12);
-  for (let ms = 0; ms <= 1000; ms++) assert.ok(pulseScale(ms) >= 1 && pulseScale(ms) <= PULSE.peak);
+  for (const bad of ['itPulse=3', 'itPulse=0.5', 'itPulse=2&itFix=0', 'itPulse=1&itFix=0', 'itPulse=1&itFixation=800', 'itPulse=2&itPulseMm=13', 'itPulse=2&itPulseGapMs=600']) assert.throws(() => readConfig(`?${bad}`));
+  assert.equal(on.itPulseMm, 7); assert.equal(on.itPulseGapMs, 400);
+  const from = on.itPulseGapMs + PULSE_MS, ps = ms => pulseScale(ms, on);
+  for (const ms of [1000, from, on.itPulseGapMs, 200, 0, -20]) assert.equal(ps(ms), 1);
+  assert.ok(Math.abs(6 * ps(on.itPulseGapMs + PULSE_MS / 2) - 7) < 1e-9);
+  for (let ms = 0; ms <= 1000; ms++) assert.ok(ps(ms) >= 1 && 6 * ps(ms) <= 7 + 1e-9);
   // drawing: radius follows the scale and stays inside the gap between the legs; figure and mask keep the normal mark
   const g = itFigureFrom(on), fig = Object.create(ItFigure.prototype), r = [];
-  assert.ok(g.fixMm / 2 * PULSE.peak < g.gapMm / 2 - g.lineMm / 2);
+  assert.ok(12 / 2 < g.gapMm / 2 - g.lineMm / 2);
   const ctx = new Proxy({}, { get: (_, k) => (k === 'arc' ? (x, y, R) => r.push([x, y, R]) : () => {}), set: () => true });
   fig.o = { fig: g }; fig._g = () => ctx;
   fig.clear(true); assert.deepEqual(r[0], [0, 0, 3]); r.length = 0;
