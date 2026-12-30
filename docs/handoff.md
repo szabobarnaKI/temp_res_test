@@ -1,7 +1,7 @@
 # temp_res_test web app handoff
 **CURRENT (2026-12-30): live 0.1.71 (= 0.1.67 + D80, spaces in participant IDs become underscores); previews 0.1.72 (branch pulse-marker, contains 0.1.68-0.1.71; decisions D77-D81 and the
 test plan are in that branch's docs/handoff.md) and 0.1.68 (branch equal-lines). Test link for both questions:
-preview/pulse-marker/?itPulse=2&itEqual=12 , first the display check of D81 by Barna, then two runs of the person with a lean. Next free
+preview/pulse-marker/?itPulse=2&itEqual=12 , display check of D81 done (no difference old/new drawing), then two runs of the person with a lean. Next free
 version 0.1.73, next free decision D82. Older "next free" notes below are history.**
 **NEXT STEPS, in the order Barna approved 2026-12-29 (D76). No app change before step 1 is done.**
 1. DONE 2026-12-30. When the 2026-12-30 runs (0.1.67, same settings) are in: the side-preference analysis with the fixed method, unchanged.
