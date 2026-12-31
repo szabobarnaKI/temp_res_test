@@ -1,8 +1,8 @@
 # temp_res_test web app handoff
-**PROPOSAL (2026-12-31, thread "Make app pages more appealing"): 0.1.74 (D83) on branch nicer-pages, NOT live, no preview published;
-waits for Barna's go. Next free after it: 0.1.75, D84.**
-**CURRENT (2026-12-31): live 0.1.73 (= 0.1.71 + figure and mask drawn in memory first; pulse and equal lines are link options,
-default off; D82). Preview 0.1.72 stays at preview/pulse-marker/. Next free version 0.1.74, next free decision D83. Older "next
+**CURRENT (2026-12-31): live 0.1.74 (= 0.1.73 + new look of the start, display-check, thank-you and result screens; D83; Barna,
+card: "Put it live now"; measurement unchanged). Not yet seen on a real phone. Next free version 0.1.75, next free decision D84.**
+**Before it (2026-12-31): 0.1.73 (= 0.1.71 + figure and mask drawn in memory first; pulse and equal lines are link options,
+default off; D82). Preview 0.1.72 stays at preview/pulse-marker/. Older "next
 free" notes below are history.**
 **NEXT STEPS.** The side-preference work agreed on 2026-12-29 (D76) is finished: per-run correction (does not make repeats
 agree better), equal-line trials (D77) and pulsing marker (D78, D79) are analysed; results in D82, details in the private
@@ -126,7 +126,7 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
 
 ## Decisions
 - D83 2026-12-31 (Barna: "Propose changes that make the app more visually appealing for the users, but not distracting during
-  the measurements"; 0.1.74, branch nicer-pages, proposal): only the start, display-check, thank-you and result screens change.
+  the measurements"; 0.1.74, live by Barna's card "Put it live now"): only the start, display-check, thank-you and result screens change.
   Backgrounds almost white (#f3f7fc) so the eyes are not adapted to a dark or coloured screen before the test. Check: ring
   that fills once (js/checkring.js, drawn in memory, same frame loop as before) instead of the black-and-white wheel, then a
   still tick or exclamation mark; answer large, numbers small. Thank-you: one tick, the same whatever the result. Only
