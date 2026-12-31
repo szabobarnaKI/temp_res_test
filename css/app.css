@@ -204,3 +204,40 @@ button.icon svg circle { fill: #111; }
 }
 @media (orientation: landscape) and (max-height: 380px) { #scr-start #btn-lang { width: 66px; height: 47px; padding: 5px; } }
 @media (orientation: landscape) and (max-height: 340px) { #scr-start #btn-lang { width: 56px; height: 40px; padding: 4px; margin: 6px; } }
+
+/* ---------- 0.1.76 (D85, Barna 2026-12-31: "The first page does not fit on a screen in portrait format. Can you merge the
+   participant name and the button to change the participant into a single field, to spare space?") ---------- */
+#scr-start #btn-change-user { display: block; width: 100%; text-align: left; padding: 7px 12px 8px; border: 2px solid #1b4f9c;
+  border-radius: 14px; background: #fff; color: #111; line-height: 1.2; }
+#btn-change-user .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; font-weight: 400; }
+#btn-change-user .chg { color: #1b4f9c; font-weight: 600; text-align: right; }
+#btn-change-user .chg::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: .35em; vertical-align: -.2em; background: currentColor;
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+#pid-known-id { display: block; overflow-wrap: anywhere; }
+/* portrait: the page is exactly as high as the visible screen; the picture takes the height that is left */
+@media (orientation: portrait) {
+  #scr-start { height: 100%; min-height: 0; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; }
+  #scr-start .col { gap: 8px; } #scr-start h1 { margin: 0; }
+  #scr-start > .col:nth-child(2) { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(56px, 1fr); }
+  #scr-start .small { font-size: .8rem; line-height: 1.25; }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  #scr-start #btn-lang { width: 66px; height: 47px; padding: 5px; margin: 6px; }
+  #scr-start #btn-begin { padding: 10px 16px; } #scr-start h1 { font-size: 1.3rem; }
+  .brand .mark { width: 50px; height: 34px; } #scr-start .small { font-size: .74rem; }
+}
+@media (orientation: portrait) {
+  #scr-start #pid-msg { min-height: 0; } #scr-start #pid-msg:empty { display: none; }
+}
+@media (orientation: portrait) and (max-height: 500px) {
+  #scr-start { gap: 6px; } #scr-start .col { gap: 5px; } #scr-start .small { font-size: .7rem; line-height: 1.2; }
+  #scr-start > .col:nth-child(2) { grid-template-rows: minmax(48px, 1fr); }
+}
+/* the ending pages in portrait: the longest texts fit there too */
+@media (orientation: portrait) and (max-height: 700px) {
+  #scr-thanks { gap: 12px; padding-top: 10px; padding-bottom: 10px; } #scr-thanks .tick { height: 16vh; } #scr-thanks p, #scr-thanks h2 { margin: 0; }
+  #scr-result { gap: 8px; padding-top: 10px; padding-bottom: 10px; } #scr-result .col { gap: 7px; } #scr-result #res-plot { height: 24vh; }
+  #scr-result button { padding: 9px 12px; } #res-main { font-size: 1.05rem; line-height: 1.3; } #res-main .est { font-size: 1.7rem; }
+  #scr-result .small { font-size: .8rem; line-height: 1.3; }
+}

@@ -24,9 +24,11 @@
       <h1 id="start-title" data-i18n="title">Temporal Resolution Test</h1>
     </div>
     <div id="pid-known" class="known" hidden>
-      <span class="small" data-i18n="participant">Participant</span>
-      <span id="pid-known-id" class="known-id"></span>
-      <button id="btn-change-user" class="secondary" data-i18n="changeParticipant">Change participant</button>
+      <!-- 0.1.76 (D85, Barna): name and change button are one field, to save height -->
+      <button id="btn-change-user" class="known-id">
+        <span class="top"><span data-i18n="participant">Participant</span><span class="chg" data-i18n="changeParticipant">Change participant</span></span>
+        <span id="pid-known-id"></span>
+      </button>
     </div>
     <div id="pid-entry" class="col">
       <label for="pid" data-i18n="participantId">Participant ID</label>
