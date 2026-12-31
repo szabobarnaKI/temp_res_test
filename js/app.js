@@ -846,7 +846,7 @@ function plotIt(valid, fit, xOf = a => a.itFrames, est = fit.it) {   // 0.1.51: 
   const W = r.width, H = r.height, L = 40, B = 28, T = 10, Rm = 10;
   const hi = Math.max(10, ...valid.map(xOf)) + 1;
   // log axis in frames: thresholds of young and old people differ by a factor, not a difference
-  const X = v => L + Math.log(v / 0.8) / Math.log(hi / 0.8) * (W - L - Rm), Y = p => T + (1 - p) * (H - T - B);
+  const X = v => L + Math.log(v / 0.8) / Math.log(hi / 0.8) * (W - L - Rm), Y = p => T + (1 - p) / 0.6 * (H - T - B);   // 0.1.78 (D87): the axis starts at 0.4; lower values are drawn at 0.4, as before
   g.strokeStyle = PLOT.grid; g.lineWidth = 1; g.font = PLOT.font; g.fillStyle = PLOT.text;
   for (const p of [0.5, 0.75, 1]) { g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(W - Rm, Y(p)); g.stroke(); g.fillText(f2(p, 2), 4, Y(p) + 4); }
   for (const v of [1, 2, 5, 10, 20, 50].filter(v => v < hi && X(v) < W - Rm - 60)) g.fillText(String(v), X(v) - 3, H - 8);
