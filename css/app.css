@@ -173,10 +173,11 @@ button.icon svg circle { fill: #111; }
 /* 0.1.74: low screens (small phones, or the browser's address bar showing): the longest texts (Hungarian, failed quality
    check or wrong refresh rate) must fit without scrolling */
 @media (orientation: landscape) and (max-height: 380px) {
-  #scr-result.two { grid-template-columns: 1fr 1fr; padding-top: 6px; padding-bottom: 6px; }
-  #scr-result .col { gap: 5px; } #scr-result button { padding: 7px 10px; }
-  #scr-result .small { font-size: .78rem; line-height: 1.25; } #res-main .est { font-size: 1.6rem; }
-  #res-main { font-size: 1.05rem; line-height: 1.25; } #qc-fail { font-size: .9rem; line-height: 1.2; }
+  /* only with the quality-check notice (:has); the normal result keeps its larger text */
+  #scr-result.two:has(#qc-fail) { grid-template-columns: 1fr 1fr; padding-top: 6px; padding-bottom: 6px; }
+  #scr-result:has(#qc-fail) .col { gap: 5px; } #scr-result:has(#qc-fail) button { padding: 7px 10px; }
+  #scr-result:has(#qc-fail) .small { font-size: .78rem; line-height: 1.25; } #res-main:has(#qc-fail) .est { font-size: 1.6rem; }
+  #res-main:has(#qc-fail) { font-size: 1.05rem; line-height: 1.25; } #qc-fail { font-size: .9rem; line-height: 1.2; }
 }
 @media (orientation: landscape) and (max-height: 340px) {
   #scr-check.two { grid-template-columns: 2fr 1fr; padding-top: 6px; padding-bottom: 6px; } #scr-check .col { gap: 5px; }
