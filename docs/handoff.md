@@ -1,7 +1,8 @@
 # temp_res_test web app handoff
-**BUILT, NOT LIVE (2026-12-31, branch plot-axis): 0.1.80 (D89) = 0.1.79 + result plot axis from 0.5. Next free after it: 0.1.81, D90.**
-**CURRENT (2026-12-31): live 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
-instructions screen that wrong answers are expected. Next free version 0.1.80, next free decision D89.**
+**CURRENT (2026-12-31): live 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
+lower only for lower points. Next free version 0.1.81, next free decision D90.**
+**Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
+instructions screen that wrong answers are expected.**
 **Before it (2026-12-31): 0.1.78 (D87; Barna, card: "Live, axis from 0.4"; branch plot-portrait) = 0.1.77 + higher result
 plot in portrait, P(correct) axis from 0.4.**
 **Before it (2026-12-31): 0.1.77 (D86; Barna, card: "Put it live") = 0.1.76 + ring and result plot keep their shape when the phone
@@ -135,7 +136,7 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
 
 ## Decisions
 - D89 2026-12-31 (Barna: "Everything below 0.5 is blank, no axis, no labels, no estimated curve. Use 0.5 as default minimum, and
-  change flexibly if any measurement point shown is below that."; 0.1.80): js/plotaxis.js accAxis: axis from 0.5; with a lower point it
+  change flexibly if any measurement point shown is below that."; 0.1.80, live): js/plotaxis.js accAxis: axis from 0.5; with a lower point it
   goes down to the next lower 0.1, with a line and label there. Points are no longer lifted to 0.4. The curve cannot go below 0.5
   (guessing). IT and TOJ 75% plot. Replaces the 0.4 axis of D87.
 - D88 2026-12-31 (Barna: "In the instructions, include that the app tests the limits of the human eye and brain deliberatedly, and
