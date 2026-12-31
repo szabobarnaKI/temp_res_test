@@ -1,7 +1,8 @@
 # temp_res_test web app handoff
-**ON BRANCH app-icon, NOT LIVE YET (2026-12-31): 0.1.81 (D90) = 0.1.80 + home-screen icon; waits for Barna. Next free 0.1.82, D91.**
-**CURRENT (2026-12-31): live 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
-lower only for lower points. Next free version 0.1.81, next free decision D90.**
+**CURRENT (2026-12-31): live 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
+icon. Next free version 0.1.82, next free decision D91.**
+**Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
+lower only for lower points.**
 **Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
 instructions screen that wrong answers are expected.**
 **Before it (2026-12-31): 0.1.78 (D87; Barna, card: "Live, axis from 0.4"; branch plot-portrait) = 0.1.77 + higher result
@@ -137,9 +138,9 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
 
 ## Decisions
 - D90 2026-12-31 (Barna: "Can you create an icon for the app, that is shown when a shortcut icon is set on the phone screen?";
-  0.1.81, branch app-icon): the bird of the start screen on light blue, css/app-icon.svg = source of the PNGs (180 iPhone, 192 and
-  512 Android). Kept inside the middle of the square, since Android may cut it to a circle. One bird, not the trail of five,
-  because the trail is hard to read at shortcut size. No web app manifest, and the existing header lines are unchanged, so
+  0.1.81, live; branch app-icon): the bird of the start screen on light blue, css/app-icon.svg = source of the PNGs (180 iPhone, 192 and
+  512 Android). Kept inside the middle of the square, since Android may cut it to a circle. Barna, card: "1. Bird with trail, put it
+  live": two paler copies of the bird behind it (other ideas shown: single bird, eye with clock). No web app manifest, and the existing header lines are unchanged, so
   the app opens as before. A shortcut made earlier may keep its old icon: remove it and add it again.
 - D89 2026-12-31 (Barna: "Everything below 0.5 is blank, no axis, no labels, no estimated curve. Use 0.5 as default minimum, and
   change flexibly if any measurement point shown is below that."; 0.1.80, live): js/plotaxis.js accAxis: axis from 0.5; with a lower point it
