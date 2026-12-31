@@ -1,6 +1,6 @@
 # temp_res_test web app handoff
 **CURRENT (2026-12-31): live 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
-icon. Next free version 0.1.82, next free decision D91.**
+icon. Next free version 0.1.82, next free decision D92 (D91 = two decisions without an app change).**
 **Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
 lower only for lower points.**
 **Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
@@ -18,8 +18,8 @@ default off; D82). Preview 0.1.72 stays at preview/pulse-marker/. Older "next
 free" notes below are history.**
 **NEXT STEPS.** The side-preference work agreed on 2026-12-29 (D76) is finished: per-run correction (does not make repeats
 agree better), equal-line trials (D77) and pulsing marker (D78, D79) are analysed; results in D82, details in the private
-repository wwit-data, `analysis/side_correction/method.md`. Open: Barna has not decided on the advice to keep the app's score
-and report a side preference as a flag.
+repository wwit-data, `analysis/side_correction/method.md`. Decided 2026-12-31 (D91): the app's score stays uncorrected, a side
+preference is reported as a flag when runs are analysed, and the IT test stays at 80 trials.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
@@ -137,6 +137,9 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D91 2026-12-31 (Barna: "agree" to both; no app change): 1) the IT score stays uncorrected for a side preference; a preference
+  is only reported as a flag when runs are analysed (not a message in the app). 2) The IT test stays at 80 trials; 24 more
+  would take about 80 s and lower the run-to-run variation only from about 16% to 14% in simulation.
 - D90 2026-12-31 (Barna: "Can you create an icon for the app, that is shown when a shortcut icon is set on the phone screen?";
   0.1.81, live; branch app-icon): the bird of the start screen on light blue, css/app-icon.svg = source of the PNGs (180 iPhone, 192 and
   512 Android). Kept inside the middle of the square, since Android may cut it to a circle. Barna, card: "1. Bird with trail, put it
@@ -245,8 +248,8 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
   Findings from simulation with the app's own placement: without a preference the correction changes IT by about -2%;
   with a clear preference (c about 0.6) 80 trials are too few to measure c well, so the corrected IT is about 15% too
   low (app about 5% too high) and varies more from run to run. Letting c change with the frame count (separate values
-  or a smooth curve) does not help single runs. Recommendation, not yet decided by Barna: keep the app's score and
-  report the preference as a flag.
+  or a smooth curve) does not help single runs. Recommendation, accepted by Barna 2026-12-31 (D91): keep the app's
+  score and report the preference as a flag.
   Open question: the same data can come from answering (a favourite side) or from seeing (gaze usually a little to one
   side of the marker, phone held off-centre, one side seen less well). One run cannot separate them.
   Equal-line trials: any lean there cannot come from a length difference. A lean only with both lines LONG points to

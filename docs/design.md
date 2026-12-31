@@ -596,8 +596,8 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
   added (`ANDROID_PPI` in `js/screensize.js`).
 - **Viewing distance and lighting** are not controlled by the app and must be fixed by the study protocol.
 - **Side bias.** Some participants prefer one answer when unsure. The 2AFC model assumes no bias; a weak bias
-  shifts the estimate only a little, a strong one more. A correction from the same run's data (one side term c) is under
-  evaluation (D76 in `docs/handoff.md`): in simulation it overshoots and makes repeats less alike at 80 trials. A side
+  shifts the estimate only a little, a strong one more. A correction from the same run's data (one side term c) was
+  evaluated and not adopted (D76, D91 in `docs/handoff.md`): in simulation it overshoots and makes repeats less alike at 80 trials. A side
   difference can also come from seeing (gaze off the marker), not only from answering; the equal-line
   trials (0.1.68, Section 11) are meant to separate the two. Since 0.1.58 the sides are balanced at every duration, so a bias falls equally on both sides at each
   duration and per-side or bias-term re-scoring (signal detection d' and criterion c) is not distorted by an uneven

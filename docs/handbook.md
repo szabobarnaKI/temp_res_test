@@ -252,7 +252,7 @@ Plan measurement-property studies with the COSMIN taxonomy (Mokkink et al. 2010)
 ## 9. Planned next steps and development directions
 
 Near term (open items from [handoff.md](handoff.md) and the PI's decisions):
-1. Collect 2-3 IT runs from more people, then choose the IT trial count (D61 follow-up).
+1. Collect 2-3 IT runs from more people. The IT trial count stays at 80 (D91).
 2. Check the TOJ curve fit on older testers' data (observed vs fitted proportion correct per |SOA| bin); decide
    whether TOJ stays as a second outcome.
 3. Check QC limits against all pilot runs before the first study (D64 follow-up).
@@ -263,8 +263,8 @@ Near term (open items from [handoff.md](handoff.md) and the PI's decisions):
 6. **Side preference (D76-D82).** Sides are balanced at every duration (0.1.58, D65), but some testers still do better when
    the longer line is on one side. Done: a correction from each run's own data (repeats did not agree better after it),
    equal-line trials (one tester with a lean favoured the same side there too, in both kinds) and a pulsing centre marker
-   (no sign of help); both are link options, off by default. Advice: keep the score and report the preference as a flag; the
-   PI has not decided this. Results: D82 in [handoff.md](handoff.md).
+   (no sign of help); both are link options, off by default. Decided (D91): the score stays uncorrected and
+   a preference is reported as a flag when runs are analysed. Results: D82 in [handoff.md](handoff.md).
 7. Clean up old preview folders under `preview/` once they are no longer needed.
 8. Mask: 0.1.59 checks ~2x easier than the bars on iPhones; 0.1.61 solid rectangle too weak (developer at the floor);
    0.1.65 (D72) line pieces are the default since 0.1.67 (off the floor on the S22). The PI decided that no
@@ -316,7 +316,7 @@ regulatory item moves. Detailed reasoning still goes to [handoff.md](handoff.md)
 | Document | What it holds |
 |---|---|
 | [design.md](design.md) | full design of IT and TOJ with parameters, reasons, simulations, Methods draft, verified references |
-| [handoff.md](handoff.md) | current state, version history, all decisions D1-D82 with the PI's reasons |
+| [handoff.md](handoff.md) | current state, version history, all decisions D1-D91 with the PI's reasons |
 | [regulatory/](regulatory/README.md) | development rules, intended purpose, requirements, risk log, QC limits, measurement change log |
 | [study_questions.md](study_questions.md) | questions a validation study must answer (groups A-H), with references |
 | [it_design.md](it_design.md) | IT design simulations (trial count, priors) |
