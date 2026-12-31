@@ -1,4 +1,6 @@
 # temp_res_test web app handoff
+**BUILT, NOT LIVE (2026-12-31, branch plot-portrait, thread "Fix squeezed results graph in portrait"): 0.1.78 (D87) = 0.1.77 +
+higher result plot in portrait. Next free after it: 0.1.79, D88.**
 **CURRENT (2026-12-31): live 0.1.77 (D86; Barna, card: "Put it live") = 0.1.76 + ring and result plot keep their shape when the phone
 is turned. Next free version 0.1.78, next free decision D87.**
 **Before it (2026-12-31): 0.1.76 (D85; Barna, card: "Put it live") = 0.1.75 + start screen fits in portrait.**
@@ -129,6 +131,10 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D87 2026-12-31 (Barna: "The results graph is vertically compressed in portrait."; 0.1.78): cause = fixed low plot height in portrait
+  (240 px; 24% of the screen height on screens up to 700 px high, from 0.1.76), not the turning fault of D86. Now the plot takes the
+  height left on the page, up to a square. Landscape unchanged. Checked at 320x480 to 800x1200, en + hu, with and without the
+  quality notice, opened in portrait and turned.
 - D86 2026-12-31 (Barna: the new image on the refresh-rate page "is ok in portrait but becomes horizontally compressed in
   landscape"; 0.1.77, live): cause = the ring was sized once, before Continue turns the phone to landscape, and its
   box was not square in portrait. Now redrawn on a size change; the same for the result plot. Check every page by TURNING the

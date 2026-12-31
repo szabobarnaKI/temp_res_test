@@ -628,6 +628,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.78 | 2026-12-31 | result plot in portrait takes the height left on the page, up to a square | D87 |
 | 0.1.77 | 2026-12-31 | ring of the display check and result plot keep their shape when the phone is turned | D86 |
 | 0.1.76 | 2026-12-31 | start screen fits in portrait; participant and change button in one field | D85 |
 | 0.1.75 | 2026-12-31 | start screen: still picture of one bird at five successive moments | D84 |

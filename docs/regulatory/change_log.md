@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.78 | 2026-12-31 | D87 | result plot is higher in portrait (was a low strip) | no (picture only; plotted values unchanged) |
 | 0.1.77 | 2026-12-31 | D86 | display check ring and result plot are drawn again when the phone is turned (were stretched) | no (picture only; the check measures as before) |
 | 0.1.76 | 2026-12-31 | D85 | start screen: participant and change button in one field; start, thank-you and result screens fit in portrait | no (no test screen changed) |
 | 0.1.75 | 2026-12-31 | D84 | still picture (bird in flight) on the start screen | no (start screen only) |
