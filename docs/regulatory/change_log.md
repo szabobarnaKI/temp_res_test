@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.82 | 2026-12-31 | D93 | preview only: link option traceMarks labels figure and mask onsets for a phone recording; new CSV column fig_epoch_ms; off by default | no (labels are set after the drawing orders of the frame; trials, stimulus and scoring unchanged) |
 | 0.1.81 | 2026-12-31 | D90 | icon for the home-screen shortcut and the browser tab | no (page header only; no screen, trial or timing code changed) |
 | 0.1.80 | 2026-12-31 | D89 | result plot: P(correct) axis starts at 0.5 and goes lower only to include a lower point; points under 0.4 are now drawn at their true value (were drawn at 0.4) | no (picture only; score and CSV unchanged) |
 | 0.1.79 | 2026-12-31 | D88 | instructions (IT and TOJ): note that the app deliberately tests the limits of the human eye and brain and that wrong answers are expected | possible (instruction: may change effort or guessing; trials, timing and scoring unchanged) |

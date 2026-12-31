@@ -1,6 +1,6 @@
 // Protocol defaults (design document section 5). Any value can be overridden for piloting
 // with URL query parameters, e.g. index.html?rampStart=480&denseA=20 ; overrides are written to the CSV.
-export const APP_VERSION = '0.1.81';
+export const APP_VERSION = '0.1.82';
 
 // 0.1.20 (Barna): "Upload to GitHub" button on the result screen -> proxy tools/upload-worker/worker.js.
 // url '' hides the button. key is NOT a secret (this code is public); it only keeps junk out.
@@ -78,6 +78,9 @@ export const DEFAULTS = Object.freeze({
   // are drawn on canvases in memory at the start of the fixation and only copied to the screen when they are due (same
   // pixels); 0 = drawn at the moment they are due (<= 0.1.71); 2 = half of the scored trials each way (check runs).
   itPredraw: 1,
+  // 0.1.82 (D93): 1 = each figure and mask onset is labelled in a phone recording (performance.mark), so that the recording
+  // can be matched to the trials; same stimulus, timing and scoring. 0 (default) = no labels.
+  traceMarks: 0,
   itFix: 1,           // 0.1.38 (Barna): 0 = small cross before the figure, 1 = 6 mm bull's-eye + cross hair for the whole trial
   // 0.1.46 (Barna 2026-12-16: "add either a tutorial task of 5-6 choices that is slow ..."): itPractice slow practice
   // trials with feedback before the test, durations from itPracticeStart down to itPracticeEnd frames (geometric);
@@ -267,6 +270,7 @@ export function readConfig(search = (typeof location !== 'undefined' ? location.
     && (cfg.itPulse === 0 || ((cfg.itPulse === 1 || cfg.itPulse === 2) && cfg.itFix === 1 && cfg.itPulseMm >= 6 && cfg.itPulseMm <= 12
       && cfg.itPulseGapMs >= 0 && cfg.itPulseGapMs + PULSE_MS <= cfg.itFixation))
     && (cfg.itPredraw === 0 || cfg.itPredraw === 1 || cfg.itPredraw === 2)
+    && (cfg.traceMarks === 0 || cfg.traceMarks === 1)
     && int(cfg.itEqual) && cfg.itEqual >= 0 && (cfg.itEqual === 0 || cfg.itTrials >= 10 + 4 * cfg.itEqual))) {
     throw new Error('invalid inspection-time parameters in URL');
   }

@@ -565,6 +565,9 @@ async function runOneIt(t) {
   if (TOJ_OFF) await wait(t.tojOnMs, () => wheel.both());   // 0.1.50: both discs on, then they go one after the other
   const ts = []; let k = 0, resp = null, respAt = null, maskAt = null, figDraw, maskDraw;
   respond = (r, at) => { if (maskAt !== null && resp === null) { resp = r; respAt = at; } };   // answers from mask onset
+  // 0.1.82 (D93): labels for a phone recording, set after the drawing orders of the frame; `n` = place in the run
+  const n = state.session.attempts.length + 1; let figEpoch;
+  const label = cfg.traceMarks ? (what, at) => { performance.mark(`wwit ${what} n=${n} frames=${N} t=${at.toFixed(2)}`); } : null;
   for (;; k++) {
     const now = await raf();
     if (state.aborted) { resp = 'aborted'; break; }
@@ -577,6 +580,9 @@ async function runOneIt(t) {
     else if (now - maskAt < B.holdMs) wheel.mask();
     else if (now - maskAt >= B.holdMs + B.timeout) { resp = 'timeout'; break; }
     else wheel.clear(false);
+    if (label) {
+      if (k === 0) { figEpoch = performance.timeOrigin + now; label('fig', now); } else if (k === N) label('mask', now);
+    }
   }
   respond = null; setButtons(false); wheel.clear(false);
   const f = frameStats(ts, state.calib.nominalMs, cfg.maxGapMs);
@@ -592,7 +598,7 @@ async function runOneIt(t) {
   const frameOk = rateOk && complete;
   const rec = state.session.record({
     response: resp, rtMs: (resp === 'cw' || resp === 'ccw') ? respAt - maskAt : null,
-    fixMs: IT ? fixLast : undefined, fixGapMs: IT ? fixGap : undefined, figDrawMs: IT ? figDraw : undefined, maskDrawMs: IT ? maskDraw : undefined,
+    fixMs: IT ? fixLast : undefined, fixGapMs: IT ? fixGap : undefined, figDrawMs: IT ? figDraw : undefined, maskDrawMs: IT ? maskDraw : undefined, figEpochMs: figEpoch,
     stimMs: shownMs, shownFrames, frames: { ...f, intervals: undefined },
     frameOk, frameTimes: ts.map(v => Math.round(v * 100) / 100),
   });

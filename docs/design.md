@@ -628,6 +628,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.82 | 2026-12-31 | preview only: `traceMarks` = 1 labels figure and mask onsets (performance.mark) for a phone recording, column `fig_epoch_ms`; off by default | D93 |
 | 0.1.81 | 2026-12-31 | home-screen and browser-tab icon: the bird of the start screen with two paler copies behind it (css/app-icon.svg, PNG 180/192/512) | D90 |
 | 0.1.80 | 2026-12-31 | P(correct) axis of the result plot starts at 0.5, lower only when a point lies below it (js/plotaxis.js) | D89 |
 | 0.1.79 | 2026-12-31 | instructions say that the test explores the limits of eye and brain and that wrong answers are expected (IT, TOJ) | D88 |

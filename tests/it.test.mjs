@@ -311,3 +311,13 @@ test('0.1.72 drawing in memory first (itPredraw): settings, balance, same trials
   assert.equal(row.it_predraw, 1); assert.equal(row.it_mask_draw_ms, 0.5);
   for (const k of ['it_predraw', 'it_fig_draw_ms', 'it_mask_draw_ms']) assert.ok(TRIAL_COLS.includes(k));
 });
+
+test('0.1.82 recording labels (traceMarks): off by default, same trials, clock time recorded', async () => {
+  const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
+  assert.equal(readConfig('').cfg.traceMarks, 0); assert.throws(() => readConfig('?traceMarks=2'));
+  const run = q => { const s = new ItSession(readConfig(q).cfg, mulberry32(4)); while (!s.done) { if (!s.queue.length) s.extend(); const t = s.next();
+    s.record({ response: 'cw', rtMs: 1, stimMs: 0, shownFrames: t.itFrames, frameOk: true, frameTimes: [], figEpochMs: 1.8e12 }); } return s.attempts; };
+  const a = run('?traceMarks=1'); assert.deepEqual(a, run(''));
+  assert.ok(TRIAL_COLS.includes('fig_epoch_ms'));
+  assert.equal(trialRows({ protocol: '{}', calibHz: 60 }, a, { units: 'itframes', it: 2 })[0].fig_epoch_ms, 1.8e12);
+});
