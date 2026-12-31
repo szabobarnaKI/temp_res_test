@@ -1,0 +1,269 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #ffffff; color: #111;
+  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; touch-action: manipulation; }
+.screen { min-height: 100%; padding: max(16px, env(safe-area-inset-top)) 18px 24px;
+  display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
+.screen[hidden] { display: none !important; }
+h1 { font-size: 1.5rem; margin: 8px 0; } h2 { font-size: 1.3rem; margin: 8px 0; }
+input#pid { font-size: 1.2rem; padding: 10px; border-radius: 8px; border: 1px solid #444; -webkit-user-select: text; user-select: text; }
+button { font: inherit; padding: 12px 16px; border-radius: 10px; border: 0; cursor: pointer; }
+button.primary { background: #1b4f9c; color: #fff; font-weight: 600; }
+button.secondary { background: #eef1f5; color: #111; border: 2px solid #8a94a3; }
+button:disabled { opacity: .45; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; } .row > button { flex: 1; }
+.msg { color: #7a0000; min-height: 1.2em; margin: 0; } .small { font-size: .85rem; color: #222; margin: 0; }
+.ok { color: #0a4d0a; font-weight: 600; } .bad { color: #7a0000; font-weight: 600; }
+video#qr-video { width: 100%; border-radius: 8px; background: #000; }
+canvas.square { width: min(100%, 50vh); aspect-ratio: 1 / 1; height: auto; display: block; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.col.center { align-items: center; justify-content: center; }
+button.big { font-size: 1.3rem; padding: 16px 40px; }
+#res-main .est { font-size: 1.6rem; font-weight: 700; } #res-main .ci { font-size: 1.05rem; }
+@media (orientation: landscape) {
+  html, body { font-size: 15px; }
+  .screen.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; align-items: center;
+    max-width: none; height: 100%; min-height: 0; overflow: hidden;
+    padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left)); }
+  .screen.two .col { gap: 8px; max-height: 100%; }
+  #scr-result.two { grid-template-columns: 3fr 2fr; }
+  canvas.square { width: auto; height: min(80vh, 42vw); }
+  #res-plot { height: calc(100vh - 24px); }
+  h1 { font-size: 1.3rem; margin: 0; } h2 { font-size: 1.15rem; margin: 0; } p { margin: 0; }
+  button { padding: 10px 14px; }
+  video#qr-video { max-height: 45vh; object-fit: cover; }
+  #hist-list { max-height: 65vh; overflow-y: auto; }
+}
+
+.screen.test { padding: 0; max-width: none; height: 100%; gap: 0; background: #ffffff; position: relative; }
+#stim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.resp { position: absolute; inset: 0; display: flex; }
+/* each button is one half of the screen (touches on the wheel are ignored in js); the bent arrow is drawn inside */
+button.arrow { position: relative; flex: 1; height: 100%; padding: 0; margin: 0; border-radius: 0;
+  background: transparent; touch-action: none; }
+button.arrow:disabled { opacity: 1; }
+button.arrow svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+button.arrow svg path { fill: #000; }
+button.arrow:disabled svg path { fill: #b0b0b0; }
+button.arrow.chosen svg path { fill: #0057d9; }
+button.arrow.chosen svg circle { fill: #cfe0ff; stroke: #0057d9; }   /* 0.1.49 TOJ icon */
+#progress { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); }
+#rotate-msg { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 20px; }
+#rotate-msg[hidden] { display: none; }
+#res-main { font-size: 1.2rem; }
+#res-plot { width: 100%; height: 240px; background: #fff; border: 1px solid #c8c8c8; border-radius: 8px; display: block; }
+#hist-list { padding-left: 18px; } #hist-list li { margin-bottom: 10px; }
+#hist-list button { padding: 6px 10px; margin-left: 6px; }
+#pid-known { display: flex; flex-direction: column; gap: 6px; }
+#pid-known[hidden], #pid-entry[hidden] { display: none; }
+.known-id { font-size: 1.6rem; font-weight: 700; padding: 6px 10px; border: 2px solid #1b4f9c; border-radius: 8px;
+  background: #f2f6fc; overflow-wrap: anywhere; }
+#fallback[hidden] { display: none; }
+.row > button.icon { flex: 0 0 auto; padding: 8px 12px; display: flex; align-items: center; justify-content: center; }
+button.icon svg circle { fill: #111; }
+/* 0.1.30: longer translations (sv/nb/da/hu) must still fit the result column without scrolling */
+#fallback { flex-wrap: nowrap; } #fallback > button { padding: 8px 10px; font-size: .85rem; }
+/* 0.1.42 (Barna): one flag button opens a popup of five big flags (elderly users); the chosen flag is framed */
+#scr-start { position: relative; }
+#btn-lang { align-self: flex-end; width: 104px; height: 72px; padding: 8px; background: #fff; border: 2px solid #8a94a3;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+#btn-lang svg, #lang-flags svg { max-height: 100%; max-width: 100%; display: block; box-shadow: 0 0 0 1px #8a94a3; border-radius: 2px; }
+#lang-pop { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .45); display: flex;
+  align-items: center; justify-content: center; padding: 12px; }
+#lang-pop[hidden] { display: none; }
+/* 0.1.43 (Barna): flags only (names overlapped in portrait); buttons shrink and wrap on narrow screens */
+#lang-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 680px; background: #fff; border-radius: 14px; padding: 16px; max-width: 100%; }
+#lang-flags > button { flex: 1 1 0; max-width: 120px; min-width: 52px; padding: 10px 6px; background: #fff;
+  border: 3px solid #c8ccd3; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#lang-flags > button .fl { height: 60px; width: 100%; display: flex; align-items: center; justify-content: center; }
+#lang-flags > button[aria-pressed="true"] { border-color: #1b4f9c; background: #e6eefa; font-weight: 600; }
+/* 0.1.42 (Barna): IT title = English name; other languages add the translated name smaller, in brackets */
+#start-title .tr { display: block; font-size: .7em; font-weight: 400; margin-top: 2px; }
+/* 0.1.43: portrait (not the test orientation, but the start screen can be seen so): big flags, 3 + 2 */
+@media (orientation: portrait) {
+  #lang-flags > button { flex: 0 0 calc((100% - 24px) / 3); max-width: none; }
+}
+/* 0.1.46 (Barna): practice feedback, large, at the top of the test screen */
+#fb { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); max-width: 90%; text-align: center;
+  font-size: 1.5rem; font-weight: 700; padding: 6px 14px; border-radius: 10px; background: #fff; pointer-events: none; }
+#fb[hidden] { display: none; }
+#fb.good { color: #0a4d0a; border: 3px solid #0a4d0a; } #fb.wrong { color: #7a0000; border: 3px solid #7a0000; }
+#scr-practice { justify-content: center; max-width: 720px; }
+#scr-practice p { font-size: 1.15rem; }
+
+/* 0.1.55 (D62): hand demo. The hand's fingertip (top centre of the emoji) is moved to the answer icon and "taps" it. */
+#fb.info { color: #111; border: 3px solid #111; }
+#hand { position: absolute; left: 0; top: 0; font-size: 72px; line-height: 1; pointer-events: none; z-index: 5;
+  transition: transform 0.9s ease-in-out, opacity 0.4s; filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.35)); }
+#hand[hidden] { display: none; }
+#hand.press { transition: transform 0.15s ease-in; }
+#tap-ring { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
+  border: 4px solid #0057d9; pointer-events: none; z-index: 4; animation: tapring 0.7s ease-out forwards; }
+#tap-ring[hidden] { display: none; }
+@keyframes tapring { from { transform: scale(1); opacity: 1; } to { transform: scale(4); opacity: 0; } }
+#btn-demo-skip { position: absolute; right: 10px; bottom: 10px; z-index: 6; min-height: 44px; padding: 6px 18px; }
+#btn-demo-skip[hidden] { display: none; }
+#qc-fail { font-size: 1rem; margin-top: .3em; }   /* 0.1.57 (D64) run quality check */
+
+/* 0.1.62 (D69): neutral progress bar (grey, no animation, no numbers), break and thank-you screens */
+.bar { height: 10px; border: 1px solid #777; border-radius: 5px; background: #fff; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: #777; }
+#bar { position: absolute; top: 8px; left: 50%; width: 40%; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
+.screen.mid { justify-content: center; max-width: 640px; gap: 18px; }
+.screen.mid p { font-size: 1.25rem; } .screen.mid h2 { font-size: 1.6rem; }
+.screen.mid > button { align-self: center; min-width: 220px; min-height: 64px; }
+#break-bar { height: 16px; border-radius: 8px; }
+#thanks-qc:empty { display: none; }
+/* smallest phones (568 x 320): the longer translations must fit without scrolling */
+@media (orientation: landscape) {
+  .screen.mid { gap: 12px; padding: 10px 18px; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .screen.mid p { font-size: 1.1rem; } .screen.mid h2 { font-size: 1.3rem; }
+  .screen.mid > button { min-height: 52px; padding: 10px 40px; }
+  #scr-start .col { gap: 4px; } #scr-start h1 { font-size: 1.1rem; } #scr-start button { padding: 7px 12px; }
+  #scr-start .known-id { font-size: 1.3rem; padding: 3px 10px; } #scr-start .small { font-size: .75rem; line-height: 1.25; }
+  #pid-known { gap: 4px; } #scr-start #btn-lang { width: 80px; height: 54px; padding: 6px; }
+}
+
+/* ---------- 0.1.79 (D88, Barna 2026-12-31): note on the instructions screen that wrong answers are expected. It stands in
+   the second column, so it lies above the buttons in landscape and after the instructions in portrait. The rest makes
+   the longer page fit without scrolling in both orientations. ---------- */
+#limits-note { margin: 0; padding: 8px 12px; border-left: 5px solid #1b4f9c; border-radius: 6px; background: #f2f6fc; }
+@media (orientation: portrait) {
+  #scr-instr { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 12px; }
+  #scr-instr p, #scr-instr h2 { margin: 0; }
+}
+@media (orientation: portrait) and (max-height: 700px) { #scr-instr { line-height: 1.32; } #scr-instr button.big { padding: 11px 32px; } }
+@media (orientation: portrait) and (max-height: 560px) {
+  #scr-instr { gap: 6px; font-size: .84rem; line-height: 1.26; padding: 6px 12px; } #scr-instr .col { gap: 6px; }
+  #scr-instr h2 { font-size: 1.05rem; } #scr-instr .small { font-size: .78rem; }
+  #scr-instr button.big { font-size: 1rem; padding: 7px 24px; } #limits-note { padding: 5px 9px; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  #scr-instr.two { padding-top: 6px; padding-bottom: 6px; gap: 10px 18px; line-height: 1.3; }
+  #scr-instr button.big { font-size: 1.15rem; padding: 9px 30px; } #limits-note { padding: 6px 10px; }
+}
+
+/* ---------- 0.1.74 (D83): look of the start, display-check, thank-you and result screens ----------
+   Only these four screens. The instructions, practice, break, pause and test screens keep their look. The backgrounds stay
+   almost white (no dark or strongly coloured areas), so the eyes meet the white test screen adapted as before. */
+#scr-start, #scr-check, #scr-thanks, #scr-result { background: #f3f7fc; box-shadow: 0 0 0 100vmax #f3f7fc; clip-path: inset(0 -100vmax); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .mark { flex: 0 0 auto; width: 64px; height: 44px; }
+#start-title { color: #12315f; line-height: 1.2; }
+#scr-start button, #scr-check button, #scr-thanks button, #scr-result button { border-radius: 14px; }
+#scr-start button.secondary, #scr-check button.secondary, #scr-result button.secondary { background: #fff; }
+#scr-start button.primary, #scr-check button.primary, #scr-thanks button.primary, #scr-result button.primary {
+  box-shadow: 0 2px 6px rgba(18, 49, 95, .28); }
+#btn-begin { font-size: 1.25rem; }
+#scr-start .known-id, #scr-start input#pid { background: #fff; border-radius: 12px; }
+/* symbols before the button texts (the texts are set by js/i18n.js, so the symbols live here) */
+#btn-scan::before, #btn-history::before, #btn-upload::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em;
+  margin-right: .55em; vertical-align: -.28em; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+#btn-scan { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z'/%3E%3C/svg%3E"); }
+#btn-history { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E"); }
+#btn-upload { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M4 16v4h16v-4'/%3E%3C/svg%3E"); }
+/* display check: the answer large, the numbers small */
+#check-msg[hidden] { display: none; }
+#check-result > span { display: block; }
+#check-result .ok, #check-result .bad { font-size: 1.35rem; line-height: 1.25; }
+#check-result .bad { color: #8a3b00; }
+#check-result .todo { margin-top: 6px; }
+#check-result .small { margin-top: 8px; color: #44505e; }
+#scr-check canvas.square { width: auto; height: min(62vh, 34vw); }
+/* thank you */
+#scr-thanks { align-items: center; text-align: center; max-width: none; }
+#scr-thanks .tick { height: min(30vh, 130px); flex: 0 0 auto; }
+#scr-thanks h2 { color: #12315f; }
+#scr-thanks p { max-width: 640px; }
+.tick .stroke { stroke-dasharray: 1; animation: tickdraw .6s .15s ease-out both; }
+@keyframes tickdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .tick .stroke { animation: none; } }
+/* result */
+#scr-result #res-plot { border: 1px solid #d5dfec; border-radius: 14px; }
+#res-main .est { font-size: 2rem; line-height: 1.2; color: #12315f; }
+@media (orientation: landscape) and (max-height: 340px) {
+  .brand .mark { width: 46px; height: 32px; } .brand { gap: 8px; }
+  #btn-begin { font-size: 1.1rem; } #scr-thanks { gap: 8px; }
+}
+/* 0.1.74: low screens (small phones, or the browser's address bar showing): the longest texts (Hungarian, failed quality
+   check or wrong refresh rate) must fit without scrolling */
+@media (orientation: landscape) and (max-height: 380px) {
+  /* only with the quality-check notice (:has); the normal result keeps its larger text */
+  #scr-result.two:has(#qc-fail) { grid-template-columns: 1fr 1fr; padding-top: 6px; padding-bottom: 6px; }
+  #scr-result:has(#qc-fail) .col { gap: 5px; } #scr-result:has(#qc-fail) button { padding: 7px 10px; }
+  #scr-result:has(#qc-fail) .small { font-size: .78rem; line-height: 1.25; } #res-main:has(#qc-fail) .est { font-size: 1.6rem; }
+  #res-main:has(#qc-fail) { font-size: 1.05rem; line-height: 1.25; } #qc-fail { font-size: .9rem; line-height: 1.2; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  #scr-check.two { grid-template-columns: 2fr 1fr; padding-top: 6px; padding-bottom: 6px; } #scr-check .col { gap: 5px; }
+  #scr-check canvas.square { height: min(55vh, 26vw); }
+  #check-result { line-height: 1.25; } #check-result .ok, #check-result .bad { font-size: 1.15rem; }
+  #check-result .todo, #check-result .small { margin-top: 3px; } #scr-check button { padding: 7px 12px; }
+}
+
+/* ---------- 0.1.75 (D84, Barna 2026-12-31: picture for the very first page "that matches the app's purpose"; card "Bird
+   in flight"): one bird at five successive moments, a still picture, only on the start screen. The flag button lies on the
+   picture's empty corner; the camera picture of the QR scan covers the picture while scanning. ---------- */
+#scr-start > .col:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 170px; gap: 6px 10px; }
+#scr-start > .col:nth-child(2)::before { content: ""; grid-area: 1 / 1 / 2 / 3; border-radius: 18px; background:
+  url("start-bird.svg") left bottom / contain no-repeat, url("start-hills.svg") center / 100% 100% no-repeat, #e3eefb; }
+#scr-start #btn-lang { grid-area: 1 / 2 / 2 / 3; justify-self: end; align-self: start; margin: 8px; width: 78px; height: 54px; padding: 6px; z-index: 1; }
+#scr-start #qr-video { grid-area: 1 / 1 / 2 / 3; width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; border-radius: 18px; }
+#scr-start #qr-video[hidden] { display: none; }
+#scr-start #btn-scan { grid-area: 2 / 1; padding: 8px 6px; } #scr-start #btn-history { grid-area: 2 / 2; padding: 8px 6px; }
+#size-status, #version, #scr-start .ruo { grid-column: 1 / 3; }
+@media (orientation: landscape) {
+  #scr-start.two { align-items: stretch; } #scr-start > .col:first-child { justify-content: center; }
+  #scr-start > .col:nth-child(2) { grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
+  #scr-start .small { line-height: 1.25; }
+}
+@media (orientation: landscape) and (max-height: 380px) { #scr-start #btn-lang { width: 66px; height: 47px; padding: 5px; } }
+@media (orientation: landscape) and (max-height: 340px) { #scr-start #btn-lang { width: 56px; height: 40px; padding: 4px; margin: 6px; } }
+
+/* ---------- 0.1.76 (D85, Barna 2026-12-31: "The first page does not fit on a screen in portrait format. Can you merge the
+   participant name and the button to change the participant into a single field, to spare space?") ---------- */
+#scr-start #btn-change-user { display: block; width: 100%; text-align: left; padding: 7px 12px 8px; border: 2px solid #1b4f9c;
+  border-radius: 14px; background: #fff; color: #111; line-height: 1.2; }
+#btn-change-user .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; font-weight: 400; }
+#btn-change-user .chg { color: #1b4f9c; font-weight: 600; text-align: right; }
+#btn-change-user .chg::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: .35em; vertical-align: -.2em; background: currentColor;
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+#pid-known-id { display: block; overflow-wrap: anywhere; }
+/* portrait: the page is exactly as high as the visible screen; the picture takes the height that is left */
+@media (orientation: portrait) {
+  #scr-start { height: 100%; min-height: 0; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; }
+  #scr-start .col { gap: 8px; } #scr-start h1 { margin: 0; }
+  #scr-start > .col:nth-child(2) { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(56px, 1fr); }
+  #scr-start .small { font-size: .8rem; line-height: 1.25; }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  #scr-start #btn-lang { width: 66px; height: 47px; padding: 5px; margin: 6px; }
+  #scr-start #btn-begin { padding: 10px 16px; } #scr-start h1 { font-size: 1.3rem; }
+  .brand .mark { width: 50px; height: 34px; } #scr-start .small { font-size: .74rem; }
+}
+@media (orientation: portrait) {
+  #scr-start #pid-msg { min-height: 0; } #scr-start #pid-msg:empty { display: none; }
+}
+@media (orientation: portrait) and (max-height: 500px) {
+  #scr-start { gap: 6px; } #scr-start .col { gap: 5px; } #scr-start .small { font-size: .7rem; line-height: 1.2; }
+  #scr-start > .col:nth-child(2) { grid-template-rows: minmax(48px, 1fr); }
+}
+/* the ending pages in portrait: the longest texts fit there too */
+@media (orientation: portrait) and (max-height: 700px) {
+  #scr-thanks { gap: 12px; padding-top: 10px; padding-bottom: 10px; } #scr-thanks .tick { height: 16vh; } #scr-thanks p, #scr-thanks h2 { margin: 0; }
+  #scr-result { gap: 8px; padding-top: 10px; padding-bottom: 10px; } #scr-result .col { gap: 7px; }
+  #scr-result button { padding: 9px 12px; } #res-main { font-size: 1.05rem; line-height: 1.3; } #res-main .est { font-size: 1.7rem; }
+  #scr-result .small { font-size: .8rem; line-height: 1.3; }
+}
+
+/* ---------- 0.1.78 (D87, Barna 2026-12-31: "The results graph is vertically compressed in portrait."): in portrait the plot
+   takes the height that is left on the page, up to a square, instead of a fixed low height ---------- */
+@media (orientation: portrait) {
+  #scr-result > .wide { position: relative; flex: 1 1 0; min-height: 24vh; max-height: calc(min(100vw, 560px) - 36px); }
+  #scr-result #res-plot { position: absolute; inset: 0; height: 100%; }
+}

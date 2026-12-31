@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Temporal Resolution Test</title>
+<!-- 0.1.48 (Barna): app renamed from Wagon Wheel Illusion Test; home-screen name -->
+<meta name="application-name" content="Temporal Resolution Test">
+<meta name="apple-mobile-web-app-title" content="Temporal Resolution Test">
+<!-- 0.1.81 (D90, Barna): home-screen icon. No web app manifest on purpose: it could change how the app opens on Android -->
+<link rel="icon" type="image/png" sizes="192x192" href="css/app-icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="css/app-icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="css/app-icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/jsQR.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<section id="scr-start" class="screen two">
+  <div class="col">
+    <!-- 0.1.74 (D83): app mark (an eye with clock hands) beside the title -->
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22 C 14 5, 50 5, 61 22 C 50 39, 14 39, 3 22 Z" fill="#fff" stroke="#1b4f9c" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="22" r="11.5" fill="#1b4f9c"/><path d="M32 14.5 V22 L37 25" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 id="start-title" data-i18n="title">Temporal Resolution Test</h1>
+    </div>
+    <div id="pid-known" class="known" hidden>
+      <!-- 0.1.76 (D85, Barna): name and change button are one field, to save height -->
+      <button id="btn-change-user" class="known-id">
+        <span class="top"><span data-i18n="participant">Participant</span><span class="chg" data-i18n="changeParticipant">Change participant</span></span>
+        <span id="pid-known-id"></span>
+      </button>
+    </div>
+    <div id="pid-entry" class="col">
+      <label for="pid" data-i18n="participantId">Participant ID</label>
+      <input id="pid" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SUBJ-0042" data-i18n-placeholder="idPlaceholder">
+    </div>
+    <p id="pid-msg" class="msg"></p>
+    <button id="btn-begin" class="primary" data-i18n="continue">Continue</button>
+  </div>
+  <div class="col">
+    <!-- 0.1.42 (Barna): one flag button (the current language) opens the language popup; choice remembered -->
+    <button id="btn-lang" aria-haspopup="dialog" data-i18n-aria="language" aria-label="Language"></button>
+    <button id="btn-scan" class="secondary" data-i18n="scanQr">Scan QR code</button>
+    <video id="qr-video" playsinline muted hidden></video>
+    <button id="btn-history" class="secondary" data-i18n="pastSessions">Past sessions</button>
+    <p id="size-status" class="small"></p>
+    <p class="small" id="version"></p>
+    <p class="small ruo" data-i18n="researchOnly">For research use only. Not for diagnosis.</p>
+  </div>
+  <div id="lang-pop" role="dialog" aria-modal="true" data-i18n-aria="language" aria-label="Language" hidden>
+    <div id="lang-flags"></div>
+  </div>
+</section>
+
+<section id="scr-check" class="screen two" hidden>
+  <div class="col">
+    <h2 data-i18n="checkTitle">Checking the display</h2>
+    <p id="check-msg" data-i18n="checkMsg">Measuring the screen refresh rate. Please keep still.</p>
+    <p id="check-result"></p>
+    <div class="row">
+      <button id="btn-check-retry" class="secondary" hidden data-i18n="measureAgain">Measure again</button>
+      <button id="btn-check-ok" class="primary" hidden data-i18n="continue">Continue</button>
+    </div>
+  </div>
+  <div class="col center"><canvas id="check-canvas" class="square"></canvas></div>
+</section>
+
+<section id="scr-instr" class="screen two" hidden>
+  <div class="col">
+    <h2 data-i18n="instrTitle">Instructions</h2>
+    <p data-i18n="instr1">A wheel of dots will turn. Look at the middle of the wheel.</p>
+    <p data-i18n-html="instr2Html">Tap the <b>left arrow</b> if the wheel seems to turn <b>clockwise</b>, or the <b>right arrow</b> if it seems to turn <b>counter-clockwise</b>.</p>
+    <p data-i18n="instr3">Answer as soon as you are sure. Each wheel disappears after 10 seconds.</p>
+  </div>
+  <div class="col center">
+    <!-- 0.1.79 (D88, Barna): wrong answers are expected; tests with right and wrong answers only (not the wagon wheel) -->
+    <p id="limits-note" data-i18n="limitsNote" hidden>The app deliberately tests the limits of the human eye and brain. It is expected that the test feels impossible to complete without wrong answers.</p>
+    <p id="instr-n" class="small"></p>
+    <button id="btn-go" class="primary big" data-i18n="start">Start</button>
+    <!-- 0.1.47 (Barna): practice only when chosen; shown with the IT test -->
+    <button id="btn-practice" class="secondary big" data-i18n="practiceFirst" hidden>Practice first</button>
+  </div>
+</section>
+
+<section id="scr-test" class="screen test" hidden>
+  <canvas id="stim"></canvas>
+  <div class="resp">
+    <button id="btn-cw" class="arrow" aria-label="clockwise" data-i18n-aria="cw"></button>
+    <button id="btn-ccw" class="arrow" aria-label="counter-clockwise" data-i18n-aria="ccw"></button>
+  </div>
+  <span id="progress" class="small"></span>
+  <!-- 0.1.62 (D69): neutral progress bar, visible during the whole test (0.1.64, D71) -->
+  <div id="bar" class="bar" aria-hidden="true"><i></i></div>
+  <div id="fb" hidden></div>
+  <!-- 0.1.55 (D62): hand demo before the practice -->
+  <div id="hand" aria-hidden="true" hidden>&#128070;</div>
+  <div id="tap-ring" aria-hidden="true" hidden></div>
+  <button id="btn-demo-skip" class="secondary" data-i18n="demoSkip" hidden>Skip</button>
+  <div id="rotate-msg" hidden>
+    <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true"><rect x="30" y="12" width="40" height="70" rx="6" fill="none" stroke="#111" stroke-width="5"/><path d="M78 70 A 34 34 0 0 1 40 92" fill="none" stroke="#111" stroke-width="5"/><path d="M44 84 L36 93 L47 97 Z" fill="#111"/></svg>
+    <p data-i18n="rotate">Turn the phone sideways (landscape).</p>
+  </div>
+</section>
+
+<!-- 0.1.46 (Barna): after the slow practice trials -->
+<section id="scr-practice" class="screen" hidden>
+  <h2 data-i18n="practiceDoneTitle">Practice finished</h2>
+  <p id="practice-msg"></p>
+  <div class="row">
+    <button id="btn-demo-again" class="secondary big" data-i18n="demoAgain" hidden>Show the example again</button>
+    <button id="btn-practice-again" class="secondary big" data-i18n="practiceAgain">Practise again</button>
+    <button id="btn-practice-go" class="primary big" data-i18n="startTest">Start the test</button>
+  </div>
+</section>
+
+<!-- 0.1.62 (D69): planned break inside a run; self-paced, no countdown -->
+<section id="scr-break" class="screen mid" hidden>
+  <h2 data-i18n="breakTitle">Short break</h2>
+  <p id="break-msg"></p>
+  <div id="break-bar" class="bar" aria-hidden="true"><i></i></div>
+  <button id="btn-break-go" class="primary big" data-i18n="continue">Continue</button>
+</section>
+
+<!-- 0.1.62 (D69): end of the run, before the result and upload screen -->
+<section id="scr-thanks" class="screen mid" hidden>
+  <!-- 0.1.74 (D83): one tick, drawn once; the same picture whatever the result -->
+  <svg class="tick" viewBox="0 0 160 90" aria-hidden="true"><g class="dots"><circle cx="18" cy="30" r="5" fill="#f0b429"/><circle cx="34" cy="66" r="4" fill="#7fa6dc"/><circle cx="40" cy="14" r="3.5" fill="#5bb98c"/><circle cx="142" cy="28" r="5" fill="#5bb98c"/><circle cx="126" cy="68" r="4" fill="#f0b429"/><circle cx="121" cy="12" r="3.5" fill="#7fa6dc"/></g><circle cx="80" cy="45" r="36" fill="#1b4f9c"/><path class="stroke" pathLength="1" d="M63 46 L75 58 L98 33" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2 data-i18n="thanksTitle">Thank you!</h2>
+  <p data-i18n="thanksMsg">The test is finished.</p>
+  <p id="thanks-qc"></p>
+  <button id="btn-thanks-go" class="primary big" data-i18n="continue">Continue</button>
+</section>
+
+<section id="scr-pause" class="screen" hidden>
+  <h2 data-i18n="paused">Paused</h2>
+  <p id="pause-msg"></p>
+  <button id="btn-resume" class="primary" data-i18n="resume">Check display and continue</button>
+</section>
+
+<section id="scr-result" class="screen two" hidden>
+  <div class="col wide"><canvas id="res-plot"></canvas></div>
+  <div class="col">
+    <div id="res-main"></div>
+    <button id="btn-upload" class="primary" hidden data-i18n="upload">Upload to GitHub</button>
+    <p id="up-status" class="small" hidden></p>
+    <!-- 0.1.24 (Barna): manual fallback, hidden from testers; long-press the result (1 s) or open with ?admin=1 -->
+    <div id="fallback" class="row" hidden>
+      <button id="btn-csv" class="secondary" data-i18n="trialsCsv">Trials CSV</button>
+      <button id="btn-frames" class="secondary" data-i18n="frameLog">Frame log</button>
+      <button id="btn-share" class="secondary icon" hidden aria-label="Share files" title="Share files" data-i18n-aria="shareFiles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="#111" stroke-width="2" fill="none"/></svg></button>
+    </div>
+    <button id="btn-new" class="secondary" data-i18n="backToStart">Back to start</button>
+  </div>
+</section>
+
+<section id="scr-history" class="screen" hidden>
+  <h2 data-i18n="histTitle">Past sessions on this phone</h2>
+  <ul id="hist-list"></ul>
+  <button id="btn-hist-back" class="secondary" data-i18n="back">Back</button>
+</section>
+
+</body>
+</html>

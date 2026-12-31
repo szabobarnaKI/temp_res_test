@@ -1,6 +1,6 @@
 # temp_res_test web app handoff
 **CURRENT (2026-12-31): live 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
-icon. Next free version 0.1.82, next free decision D93 (D91, D92 = decisions without an app change).**
+icon. 0.1.82 / D93 = preview trace-marks (phone recording, not live). Next free version 0.1.83, next free decision D94 (D91, D92 = decisions without an app change).**
 **Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
 lower only for lower points.**
 **Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
@@ -137,6 +137,14 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D93 2026-12-31 (Barna: "Yes" to preparing a phone recording that checks which figures reach the screen; 0.1.82, branch
+  trace-marks, preview only): `?traceMarks=1` labels the figure and mask onsets with performance.mark and stores the clock time
+  (`fig_epoch_ms`). The phone records itself (Developer options > System Tracing, categories gfx + webview, Chrome flag
+  enable-perfetto-system-tracing); no computer or camera. Reader: read_recording.py (wwit-data
+  analysis/screen_recording/), tested on desktop Chrome 159 only. CHECK LINK: preview/trace-marks/?traceMarks=1&itWarmFrames=1
+  &itEasyEvery=1&itWarmup=2&itTrials=28&itEqual=0&breaks=0&itShortMm=5 , ID CHECK, 30 trials of 1 frame. READING (fixed before
+  the run): 30/30 shown for 1 frame excludes more than about 10% missing figures (one-sided 95%). The recording shows that a
+  frame was presented and when, not what was in it or how fast the pixels change.
 - D92 2026-12-31 (Barna: "Note in the journal that the original wagon wheel test was abandoned as it was possible to hit the technical
   limits of the current phone technology with 60Hz refresh rate, but may be taken into consideration again if technology and
   hardware standards improve."; no app change): docs/study_questions.md rewritten for inspection time, same question
