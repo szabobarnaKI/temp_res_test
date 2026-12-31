@@ -1,4 +1,5 @@
 # temp_res_test web app handoff
+**READY, NOT LIVE (2026-12-31): 0.1.75 (D84) on branch start-bird, bird picture on the start screen. Next free after it: 0.1.76, D85.**
 **CURRENT (2026-12-31): live 0.1.74 (= 0.1.73 + new look of the start, display-check, thank-you and result screens; D83; Barna,
 card: "Put it live now"; measurement unchanged). Not yet seen on a real phone. Next free version 0.1.75, next free decision D84.**
 **Before it (2026-12-31): 0.1.73 (= 0.1.71 + figure and mask drawn in memory first; pulse and equal lines are link options,
@@ -125,6 +126,9 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D84 2026-12-31 (Barna: "propose some figure or background image for the very first page, that matches the app's purpose";
+  card: "3. Bird in flight"; 0.1.75, branch start-bird): still picture of one bird at five successive moments, start screen
+  only. The two small buttons stand side by side under it. Other ideas shown: bouncing ball, eye with a clock, drop.
 - D83 2026-12-31 (Barna: "Propose changes that make the app more visually appealing for the users, but not distracting during
   the measurements"; 0.1.74, live by Barna's card "Put it live now"): only the start, display-check, thank-you and result screens change.
   Backgrounds almost white (#f3f7fc) so the eyes are not adapted to a dark or coloured screen before the test. Check: ring

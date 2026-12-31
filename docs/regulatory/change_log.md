@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.75 | 2026-12-31 | D84 | still picture (bird in flight) on the start screen | no (start screen only) |
 | 0.1.74 | 2026-12-31 | D83 | new look of the start, display-check, thank-you and result screens; the check shows a ring that fills once instead of the turning wheel | no (trials, timing, scoring and limits unchanged; the check still measures for 3 s with a full canvas redraw per frame) |
 | 0.1.73 | 2026-12-31 | D82 | live: figure and mask drawn in memory first; pulse and equal lines off by default (options) | no expected difference vs 0.1.71 (same trials and pixels; check run on one phone found no difference) |
 | 0.1.72 | 2026-12-30 | D81 | (preview) figure and mask drawn in memory during the fixation and copied when due; pixels, order and frame counts unchanged | possible (only if direct drawing made a phone skip figures; check run planned) |
