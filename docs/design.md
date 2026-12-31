@@ -629,6 +629,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.80 | 2026-12-31 | P(correct) axis of the result plot starts at 0.5, lower only when a point lies below it (js/plotaxis.js) | D89 |
 | 0.1.79 | 2026-12-31 | instructions say that the test explores the limits of eye and brain and that wrong answers are expected (IT, TOJ) | D88 |
 | 0.1.78 | 2026-12-31 | result plot in portrait takes the height left on the page, up to a square; P(correct) axis starts at 0.4 (was 0) | D87 |
 | 0.1.77 | 2026-12-31 | ring of the display check and result plot keep their shape when the phone is turned | D86 |

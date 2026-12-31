@@ -1,4 +1,5 @@
 // UI flow: ID -> screen size -> refresh-rate check -> instructions -> trials -> fit -> CSV.
+import { accAxis } from './plotaxis.js';
 import { APP_VERSION, UPLOAD, STIMULI, readConfig } from './config.js';
 import { buildPayload, postRun, runBase, getDeviceId } from './upload.js';
 import { mulberry32, IntervalSession, BayesSession } from './trials.js';
@@ -844,30 +845,29 @@ function plotIt(valid, fit, xOf = a => a.itFrames, est = fit.it) {   // 0.1.51: 
   const c = $('res-plot'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
   c.width = r.width * dpr; c.height = r.height * dpr;
   const g = c.getContext('2d'); g.scale(dpr, dpr);
-  const W = r.width, H = r.height, L = 40, B = 28, T = 10, Rm = 10;
+  const W = r.width, H = r.height, L = 40, B = 34, T = 10, Rm = 10;   // B: room for a point on the lowest line above the numbers
   const hi = Math.max(10, ...valid.map(xOf)) + 1;
+  const bins = new Map();
+  for (const a of valid) { const x = xOf(a); if (!bins.has(x)) bins.set(x, []); bins.get(x).push(a.match); }
+  const pts = [...bins].map(([x, m]) => ({ x, n: m.length, p: m.reduce((s, v) => s + v, 0) / m.length }));
+  const { lo, ticks } = accAxis(pts.map(q => q.p));   // 0.1.80 (D89): from 0.5, lower only when a point lies below it
   // log axis in frames: thresholds of young and old people differ by a factor, not a difference
-  const X = v => L + Math.log(v / 0.8) / Math.log(hi / 0.8) * (W - L - Rm), Y = p => T + (1 - p) / 0.6 * (H - T - B);   // 0.1.78 (D87): the axis starts at 0.4; lower values are drawn at 0.4, as before
+  const X = v => L + Math.log(v / 0.8) / Math.log(hi / 0.8) * (W - L - Rm), Y = p => T + (1 - p) / (1 - lo) * (H - T - B);
   g.strokeStyle = PLOT.grid; g.lineWidth = 1; g.font = PLOT.font; g.fillStyle = PLOT.text;
-  for (const p of [0.5, 0.75, 1]) { g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(W - Rm, Y(p)); g.stroke(); g.fillText(f2(p, 2), 4, Y(p) + 4); }
+  for (const p of ticks) { g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(W - Rm, Y(p)); g.stroke(); g.fillText(f2(p, 2), 4, Y(p) + 4); }
   for (const v of [1, 2, 5, 10, 20, 50].filter(v => v < hi && X(v) < W - Rm - 60)) g.fillText(String(v), X(v) - 3, H - 8);
   g.textAlign = 'right'; g.fillText(t('itFrames'), W - Rm, H - 8); g.textAlign = 'left';
   g.fillText(t('itPCorrect'), L + 4, T + 12);
   if (Number.isFinite(est)) {
     g.strokeStyle = PLOT.curve; g.lineWidth = 3; g.beginPath();
     for (let k = 0; k <= 100; k++) { const v = 0.8 * Math.pow(hi / 0.8, k / 100), p = curve(v);
-      k ? g.lineTo(X(v), Y(Math.max(p, 0.4))) : g.moveTo(X(v), Y(Math.max(p, 0.4))); }
+      k ? g.lineTo(X(v), Y(p)) : g.moveTo(X(v), Y(p)); }
     g.stroke();
     if (fit.validCurve) { g.strokeStyle = PLOT.mark; g.lineWidth = 2; g.setLineDash([4, 3]);
-      g.beginPath(); g.moveTo(X(est), Y(0.5)); g.lineTo(X(est), Y(1)); g.stroke(); g.setLineDash([]); }
+      g.beginPath(); g.moveTo(X(est), Y(lo)); g.lineTo(X(est), Y(1)); g.stroke(); g.setLineDash([]); }
   }
-  const bins = new Map();
-  for (const a of valid) { const x = xOf(a); if (!bins.has(x)) bins.set(x, []); bins.get(x).push(a.match); }
   g.fillStyle = PLOT.dot; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.setLineDash([]);
-  for (const [x, m] of bins) {
-    const p = m.reduce((s, v) => s + v, 0) / m.length;
-    g.beginPath(); g.arc(X(x), Y(Math.max(p, 0.4)), 2 + 1.5 * Math.sqrt(m.length), 0, 2 * Math.PI); g.fill(); g.stroke();
-  }
+  for (const { x, n, p } of pts) { g.beginPath(); g.arc(X(x), Y(p), 2 + 1.5 * Math.sqrt(n), 0, 2 * Math.PI); g.fill(); g.stroke(); }
 }
 
 function resultButtons(meta, attempts, fit) {
