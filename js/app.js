@@ -744,8 +744,8 @@ function renderResult(meta, attempts, fit) {
       + (dpf ? `<div class="small">${t('rpmAt', { rpm: f2(fit.v50 * fit.hz / 6), hz: f2(fit.hz) })}</div>` : '')
     : `<div class="bad">${t('noV50')}</div>`;
   show('scr-result');          // plot needs the screen visible to know its size
+  resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
   plot(valid, fit, meta);
-  resultButtons(meta, attempts, fit);
 }
 
 // 0.1.35: inspection time result: IT in frames (75% correct) with its 95% credible interval, and in ms
@@ -760,8 +760,8 @@ function renderItResult(meta, attempts, fit, valid) {
       + `<div class="small">${t('itMs', { ms: fit.it > maxF ? `> ${f2(ms(maxF), 0)}` : f2(ms(fit.it), 0), hz: f2(fit.hz || meta.calibHz) })}</div>`
     : `<div class="bad">${t('itNoRes')}</div>`;
   show('scr-result');
+  resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
   plotIt(valid, fit);
-  resultButtons(meta, attempts, fit);
 }
 
 // 0.1.49 temporal order result: JND in frames (75% point beyond the PSS) and in ms; CI only with ?dev=1 (D49)
@@ -779,8 +779,8 @@ function renderTojResult(meta, attempts, fit, valid) {
         + `<div class="small">${t('itMs', { ms: fit.thr > maxF ? `> ${f2(ms(maxF), 0)}` : f2(ms(fit.thr), 0), hz: f2(fit.hz || meta.calibHz) })}</div>`
       : `<div class="bad">${t('itNoRes')}</div>`;
     show('scr-result');
+    resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
     plotIt(valid, fit, a => a.shownFrames ?? a.tojFrames, fit.thr);
-    resultButtons(meta, attempts, fit);
     return;
   }
   const est = fit.jnd > maxF ? `> ${maxF}` : f2(fit.jnd, 1);
@@ -791,8 +791,8 @@ function renderTojResult(meta, attempts, fit, valid) {
       + `<div class="small">${t('itMs', { ms: fit.jnd > maxF ? `> ${f2(ms(maxF), 0)}` : f2(ms(fit.jnd), 0), hz: f2(fit.hz || meta.calibHz) })}</div>`
     : `<div class="bad">${t('itNoRes')}</div>`;
   show('scr-result');
+  resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
   plotToj(valid, fit);
-  resultButtons(meta, attempts, fit);
 }
 
 // 0.1.74 (D83): plot colours and a larger axis font (13 px, was 11) for the result screen; the plotted values are unchanged
