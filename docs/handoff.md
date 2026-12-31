@@ -1,7 +1,7 @@
 # temp_res_test web app handoff
-**READY, NOT LIVE (2026-12-31): 0.1.77 (D86) on branch ring-rotate. Next free after it: 0.1.78, D87.**
-**CURRENT (2026-12-31): live 0.1.76 (D85; Barna, card: "Put it live") = 0.1.75 + start screen fits in portrait. Next free version
-0.1.77, next free decision D86.**
+**CURRENT (2026-12-31): live 0.1.77 (D86; Barna, card: "Put it live") = 0.1.76 + ring and result plot keep their shape when the phone
+is turned. Next free version 0.1.78, next free decision D87.**
+**Before it (2026-12-31): 0.1.76 (D85; Barna, card: "Put it live") = 0.1.75 + start screen fits in portrait.**
 **Before it (2026-12-31): 0.1.75 (D84; Barna, card: "Put it live") = 0.1.74 + bird picture on the start screen.**
 **Before it (2026-12-31): 0.1.74 (= 0.1.73 + new look of the start, display-check, thank-you and result screens; D83; Barna,
 card: "Put it live now"; measurement unchanged).**
@@ -130,9 +130,12 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
 
 ## Decisions
 - D86 2026-12-31 (Barna: the new image on the refresh-rate page "is ok in portrait but becomes horizontally compressed in
-  landscape"; 0.1.77, branch ring-rotate): cause = the ring was sized once, before Continue turns the phone to landscape, and its
+  landscape"; 0.1.77, live): cause = the ring was sized once, before Continue turns the phone to landscape, and its
   box was not square in portrait. Now redrawn on a size change; the same for the result plot. Check every page by TURNING the
   phone while it is open, not only by opening it in each orientation.
+  Test and practice screens checked for the same fault (0.1.36, 0.1.48, 0.1.67, 0.1.76; simulated, 24 size changes per run): no
+  stretched frame. js/wheel.js resizes the canvas on every size change (same code in those versions), and a trial during which
+  the size changes is interrupted and repeated. Earlier results are not affected.
 - D85 2026-12-31 (Barna: "The first page does not fit on a screen in portrait format. Can you merge the participant name and the
   button to change the participant into a single field, to spare space?"; 0.1.76, live): one field = button
   #btn-change-user. In portrait the page is as high as the visible screen and the picture takes the height that is left.
