@@ -1,16 +1,11 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-30): live 0.1.71 (= 0.1.67 + D80, spaces in participant IDs become underscores); previews 0.1.72 (branch
-pulse-marker, preview/pulse-marker/, contains 0.1.68-0.1.71) and 0.1.68 (branch equal-lines). Next free version 0.1.73,
-next free decision D82. Older "next free" notes below are history.**
-**NEXT STEPS, in the order Barna approved 2026-12-29 (D76).**
-1. DONE 2026-12-30: side-preference analysis of the 12-30 runs with the fixed method (private repository wwit-data,
-   `analysis/side_correction/method.md`). The correction moves the level of a person with a preference but does not make
-   repeats agree better; recommendation unchanged: keep the app's score, report the preference as a flag.
-2. RUNNING: equal-line trials (0.1.68, D77). Number of runs and link: see step 3 (replaces the 5 runs planned in D77).
-   Barna decides whether they go live.
-3. RUNNING alongside step 2 (Barna 2026-12-30: "Add the pulsing center marker as an option that is not yet default"): 0.1.70,
-   D78, D79. One link for both questions, `?itPulse=2&itEqual=12`: pulsing and steady trials mixed within each run, 24 equal-line
-   trials. Two runs of the person with a lean are enough for a first answer (plan in D78). Display check of D81 done, they can start.
+**CURRENT (2026-12-31): live 0.1.73 (= 0.1.71 + figure and mask drawn in memory first; pulse and equal lines are link options,
+default off; D82). Preview 0.1.72 stays at preview/pulse-marker/. Next free version 0.1.74, next free decision D83. Older "next
+free" notes below are history.**
+**NEXT STEPS.** The side-preference work agreed on 2026-12-29 (D76) is finished: per-run correction (does not make repeats
+agree better), equal-line trials (D77) and pulsing marker (D78, D79) are analysed; results in D82, details in the private
+repository wwit-data, `analysis/side_correction/method.md`. Open: Barna has not decided on the advice to keep the app's score
+and report a side preference as a flag.
 Private analysis files named below as "project files wwit/analysis/..." are also in wwit-data under `analysis/`.
 REPOSITORY RENAMED wwit -> temp_res_test (2026-12-29, Barna; thread "Rename repository to temp_res_test"). App address is
 now https://szabobarnaki.github.io/temp_res_test/ ; GitHub Pages does not redirect the old one. No app file changed
@@ -128,6 +123,13 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D82 2026-12-31 (Barna, card: "Only drawing in memory"; 0.1.73, live): 0.1.72 goes live with `itPredraw` 1, `itPulse` 0 and
+  `itEqual` 0 (was 6 in the previews). Runs are the same as in 0.1.71 trial by trial and pixel by pixel. The options stay
+  available in the link (`?itEqual=6`, `?itPulse=2`).
+  Result behind it, two mixed runs of the person with a lean (plan D78): equal lines 34 of 48 answered to the favoured side
+  (p 0.006), similar for both kinds (18/24 long, 16/24 short) = a favourite answer side, or a line that only looks longer, rather than unequal
+  seeing. Pulse: no sign of help (lean -0.10, 95% -0.30 to +0.11, against all steady trials; 59/80 right with and without).
+  The side difference in the scored trials was smaller than in earlier runs, with and without the pulse (practice possible).
 - D81 2026-12-30 (Barna: in most 1-frame trials it seemed that no figure was shown; "Can it be drawn in memory first, before
   displaying the 2-arms object?"; 0.1.72, branch pulse-marker, preview only): `itPredraw` 1 (default) = figure and mask are drawn
   on canvases in memory at the start of the fixation (ItFigure.prepare, warm) and only copied to the screen when due; 0 = drawn

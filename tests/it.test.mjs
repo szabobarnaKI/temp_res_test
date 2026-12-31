@@ -195,8 +195,8 @@ test('IT equal-line trials (0.1.68, D77): spread, both kinds, never in the estim
   const { equalPlan, equalSummary, EQUAL_LEAD, ItFigure, itFigureFrom } = await import('../js/it.js');
   const { runQc } = await import('../js/qc.js');
   const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
-  const { cfg: c } = readConfig('?test=1');
-  assert.equal(c.itEqual, 6);
+  const { cfg: c } = readConfig('?test=1&itEqual=6');
+  assert.equal(c.itEqual, 6); assert.equal(readConfig('').cfg.itEqual, 0);   // off by default since 0.1.73
   for (const bad of ['-1', '1.5', '40']) assert.throws(() => readConfig(`?test=1&itEqual=${bad}`));
   for (let seed = 1; seed <= 200; seed++) {
     const p = equalPlan(c.itTrials, c.itEqual, mulberry32(seed));

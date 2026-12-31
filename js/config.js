@@ -1,6 +1,6 @@
 // Protocol defaults (design document section 5). Any value can be overridden for piloting
 // with URL query parameters, e.g. index.html?rampStart=480&denseA=20 ; overrides are written to the CSV.
-export const APP_VERSION = '0.1.72';
+export const APP_VERSION = '0.1.73';
 
 // 0.1.20 (Barna): "Upload to GitHub" button on the result screen -> proxy tools/upload-worker/worker.js.
 // url '' hides the button. key is NOT a secret (this code is public); it only keeps junk out.
@@ -103,7 +103,8 @@ export const DEFAULTS = Object.freeze({
   // itEqual with both lines long (30 mm) + itEqual with both short (itShortMm), spread over the main trials. No right
   // answer: never in the IT estimate, the placement or the easy-trial / side checks; they only show which side is
   // answered. On top of the 80 scored trials. 0 = none (<= 0.1.67).
-  itEqual: 6,
+  // 0.1.73 (D82, Barna 2026-12-31): default 0 (6 in the previews 0.1.68-0.1.72); ?itEqual=6 or 12 for special checks.
+  itEqual: 0,
   itMaxFrames: 30,    // longest duration Psi may choose (500 ms at 60 Hz)
   itFixation: 1000,   // ms fixation cross before the figure
   // 0.1.69 (D78, Barna 2026-12-30 "Add the pulsing center marker as an option that is not yet default"): 1 = the bull's-eye

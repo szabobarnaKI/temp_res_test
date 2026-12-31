@@ -158,7 +158,7 @@ export class ItSession extends Session {
     super([], cfg, rng);
     this.hz = hz; this.psi = psiFactory(cfg); this.used = 0; this.placed = 0; this.bags = new Map();
     this.mainTotal = cfg.itWarmup + cfg.itTrials;
-    this.pulseRng = cfg.itPulse === 2 ? mulberry32(Math.floor(this.rng() * 2 ** 32)) : null; this.pulseBags = new Map();
+    this.halfRng = cfg.itPulse === 2 || cfg.itPredraw === 2 ? mulberry32(Math.floor(this.rng() * 2 ** 32)) : null; this.halfBags = new Map();
     this.equalPlan = equalPlan(cfg.itTrials, cfg.itEqual ?? 0, this.rng); this.equalAdded = 0;
     this.total = this.mainTotal + this.equalPlan.length;
     for (let i = 0; i < cfg.itWarmup; i++) this.add(cfg.itWarmFrames, 'warmup');
@@ -177,30 +177,32 @@ export class ItSession extends Session {
     }
     return bag.pop();
   }
-  /** 0.1.69 (D78) does this trial's fixation mark pulse? itPulse 2: per duration AND side one with + one without, in
-   *  random order; a new pair opens with the kind that is behind for that side over the run (random when level). The side
-   *  is drawn first and does not depend on the pulse, so the pulse is no answer cue. */
-  pulse(frames, dir) {
-    if (this.cfg.itPulse !== 2) return this.cfg.itPulse === 1;
-    const key = `${frames}/${dir}`;
-    let bag = this.pulseBags.get(key);
+  /** per-trial on/off setting `name` (0 off, 1 on, 2 mixed): 0.1.69 (D78) `pulse` = the fixation mark pulses, 0.1.72 (D81)
+   *  `predraw` = figure and mask prepared in memory. Mixed: per duration AND side one with + one without, in random order;
+   *  a new pair opens with the kind that is behind for that side over the run (random when level). The side is drawn first
+   *  and does not depend on the setting, so the setting is no answer cue. */
+  half(name, mode, frames, dir) {
+    if (mode !== 2) return mode === 1;
+    const key = `${name}/${frames}/${dir}`;
+    let bag = this.halfBags.get(key);
     if (!bag || !bag.length) {
-      const d = this.queue.concat(this.attempts.filter(a => a.attempt === 1)).filter(t => t.dir === dir).reduce((n, t) => n + (t.pulse ? 1 : -1), 0);
-      bag = d === 0 ? shuffle([true, false], this.pulseRng) : d > 0 ? [true, false] : [false, true];   // pop() takes the last
-      this.pulseBags.set(key, bag);
+      const d = this.queue.concat(this.attempts.filter(a => a.attempt === 1)).filter(t => t.dir === dir).reduce((n, t) => n + (t[name] ? 1 : -1), 0);
+      bag = d === 0 ? shuffle([true, false], this.halfRng) : d > 0 ? [true, false] : [false, true];   // pop() takes the last
+      this.halfBags.set(key, bag);
     }
     return bag.pop();
   }
   add(frames, phase) {
     const s = this.psi.nObs ? this.psi.summary() : null;
     const dir = this.dir(frames);
-    this.queue.push({ itFrames: frames, dir, pulse: this.pulse(frames, dir), index: this.nextIndex++, attempt: 1, added: true, phase,
+    this.queue.push({ itFrames: frames, dir, pulse: this.half('pulse', this.cfg.itPulse, frames, dir),
+      predraw: this.half('predraw', this.cfg.itPredraw, frames, dir), index: this.nextIndex++, attempt: 1, added: true, phase,
       startPhase: 0, psiMean: s ? Math.exp(s.logAMean) : undefined, psiSd: s ? s.logASd : undefined });
     this.placed++;
   }
   /** equal-line trial at the duration the placement would choose now, so it looks like the trials around it */
   addEqual(kind) {
-    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, pulse: this.cfg.itPulse === 1, index: this.nextIndex++, attempt: 1, added: true,
+    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, pulse: this.cfg.itPulse === 1, predraw: this.cfg.itPredraw !== 0, index: this.nextIndex++, attempt: 1, added: true,
       phase: `equal_${kind}`, startPhase: 0 });
     this.equalAdded++;
   }
@@ -288,7 +290,38 @@ export class ItFigure extends Wheel {
     ctx.save(); ctx.translate(side * g.gapMm / 2, -g.longMm / 2); ctx.rotate(-side * g.tiltDeg * Math.PI / 180);
     fn(); ctx.restore();
   }
+  /** 0.1.72 (D81): draws the coming figure and its mask in memory, full size, with the same code as on the screen. Called at
+   *  the start of the fixation. warm() then makes the browser finish that drawing (canvas drawing is only carried out
+   *  when its result is used): it copies one white corner pixel of each onto the white corner of the screen, no visible
+   *  change. target() and mask() then only copy the finished picture. */
+  prepare(dir, equal) {
+    this.fit(); this._ready = null;
+    const real = this.ctx, off = this._off ??= ['fig', 'mask'].map(() => { const c = document.createElement('canvas'); return { c, ctx: c.getContext('2d', { alpha: false }) }; });
+    try {
+      off.forEach((o, i) => {
+        if (o.c.width !== this.c.width || o.c.height !== this.c.height) { o.c.width = this.c.width; o.c.height = this.c.height; }
+        this.ctx = o.ctx;
+        if (i === 0) this.target(dir, equal); else this.mask();
+      });
+    } finally { this.ctx = real; }
+    this._ready = { dir, equal, w: this.c.width, h: this.c.height };
+  }
+  /** forget the prepared pictures: the next target() and mask() draw directly */
+  unprepare() { this._ready = null; }
+  warm() {
+    if (!this._ready) return;
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (const o of this._off) this.ctx.drawImage(o.c, 0, 0, 1, 1, 0, 0, 1, 1);
+  }
+  /** copies prepared picture i (0 figure, 1 mask); false when there is none for this canvas size */
+  _copy(i) {
+    const r = this._ready; this.fit();
+    if (!r || r.w !== this.c.width || r.h !== this.c.height) return false;
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.drawImage(this._off[i].c, 0, 0);
+    return true;
+  }
   target(dir, equal) {
+    if (this._ready && this._ready.dir === dir && this._ready.equal === equal && this._copy(0)) return;
     this._noise = null; this._lines = null;   // a new noise / line pattern for the mask that follows this figure
     const g = this.o.fig ?? IT_FIGURE, ctx = this._g(), w = g.lineMm;
     const eq = equal === 'long' ? g.longMm : g.shortMm;
@@ -303,6 +336,7 @@ export class ItFigure extends Wheel {
    *  rectangle in solid black (no line-shaped part, so no apparent growth of the short leg; no white gaps for the
    *  line's trace). fig.mask 0 (<= 0.1.58): lightning bars. */
   mask() {
+    if (this._ready && this._copy(1)) return;
     const g = this.o.fig ?? IT_FIGURE;
     if (g.mask === 1 || g.mask === 3) return this._noiseMask(g);
     if (g.mask === 4) return this._lineMask(g);

@@ -402,7 +402,7 @@ invalid (Section 9).
 
 **Minimum data.** A result is shown only if at least 20 valid trials exist (`itMinFit`).
 
-**Equal-line trials (0.1.68, D77, `itEqual` = 6; preview).** Twelve further trials show the figure with two equally long
+**Equal-line trials (0.1.68, D77, `itEqual` = 6; since 0.1.73 an option, default 0).** Twelve further trials show the figure with two equally long
 lines: 6 with both long (30 mm) and 6 with both short (25 mm). They have no right answer. The main trials after the first
 6 are cut into 12 equal blocks, with one equal-line trial at a random place in each, so two never follow each other. The
 two kinds alternate in random pairs. Each uses the duration the placement would choose at that moment, so it looks like the
@@ -561,7 +561,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itPredraw` | 1 | figure and mask drawn in memory at the start of the fixation, only copied when due (0 = drawn when due, <= 0.1.71; 2 = half of the trials each way) |
 | `itPulse` | 0 | 1 = bull's-eye grows and shrinks before the figure; 2 = in half of the scored trials (preview option) |
 | `itPulseMm` / `itPulseGapMs` | 7 / 400 | largest size of the pulsing mark, mm; time from the end of the 500 ms pulse to the figure, ms |
-| `itEqual` | 6 | equal-line trials per kind (both long, both short), not scored; 0 = none (<= 0.1.67) |
+| `itEqual` | 0 | equal-line trials per kind (both long, both short), not scored; 0 = none (<= 0.1.67) |
 | `itMask` | 4 | backward mask: 4 = random line pieces (0.1.65); 3 = solid black rectangle (0.1.61); 1 = random check patch (0.1.59); 0 = two lightning bars (<= 0.1.58) |
 | `itFixation` | 1000 | fixation, ms |
 | `itMaskMs` | 500 | mask, ms |
@@ -628,6 +628,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.73 | 2026-12-31 | 0.1.72 live with the pulse and the equal lines off by default | D82 |
 | 0.1.72 | 2026-12-30 | figure and mask drawn in memory during the fixation, same pixels (`itPredraw`; preview) | D81 |
 | 0.1.71 | 2026-12-30 | spaces inside a participant ID become underscores (0.1.68-0.1.70 are previews) | D80 |
 | 0.1.70 | 2026-12-30 | gentler pulse option: 7 instead of 9 mm, ends 400 instead of 100 ms before the figure (preview) | D79 |

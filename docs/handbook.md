@@ -4,8 +4,7 @@
 of it. Read this file first; it explains what the app is for, how it works, why it looks the way it does, where it
 stands, and what has to happen next. For details it links to the existing documents instead of repeating them.
 
-**Keep it current.** This handbook describes app version **0.1.72** (branch `pulse-marker`, preview since 2026-12-30;
-live is **0.1.71**, the same without the equal-line trials, the pulse option and the drawing in memory). Every change to the app
+**Keep it current.** This handbook describes app version **0.1.73** (live since 2026-12-31). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
 Repository: `szabobarnaKI/temp_res_test` (public; until 2026-12-29 `wwit`, from "Wagon Wheel Illusion Test"; file names and
@@ -71,7 +70,7 @@ The short version:
 ## 3. The design in brief
 
 Exact parameters and the reason for each are in [design.md](design.md) (Sections 3-18 for IT, Section 22 for TOJ;
-parameter table in Section 18; all defaults in `js/config.js`). Summary of the defaults in 0.1.72:
+parameter table in Section 18; all defaults in `js/config.js`). Summary of the defaults in 0.1.73:
 
 **Platform.** Static web page (HTML/JS, no server code) in Android Chrome or iPhone Safari, landscape, full screen,
 white background. Refresh rate measured before every run; only **55-65 Hz** accepted (phones at 90/120 Hz are asked to
@@ -84,12 +83,12 @@ switch to 60 Hz, D34). Stimulus sizes in **millimetres** from device tables (iPh
 |---|---|
 | Trial | fixation 1000 ms, target N frames, backward mask 500 ms, untimed answer (timeout 30 s), ITI 500 ms |
 | Figure | open Lambda/Pi figure: long line 30 mm, short line 25 mm, 3 mm wide, each turned 12 deg outwards, black on white |
-| Fixation | 6 mm bull's-eye with cross hair, whole trial (Thaler et al. 2013); option `?itPulse=1` (all trials) or `2` (half of the scored trials; default off, 0.1.69-0.1.70, D78-D79, preview): it grows to 7 mm and back between 900 and 400 ms before the figure |
+| Fixation | 6 mm bull's-eye with cross hair, whole trial (Thaler et al. 2013); option `?itPulse=1` (all trials) or `2` (half of the scored trials; default off, 0.1.69-0.1.70, D78-D79): it grows to 7 mm and back between 900 and 400 ms before the figure |
 | Mask | random line pieces (3 mm wide, 5-14 mm, random angles, ~55% black) over the whole figure (0.1.65, D72); 0.1.61 solid black rectangle (too weak: 1-frame floor); 0.1.59 random check patch (~2x easier on iPhones); before: two zig-zag bars, which could be read as SS runes |
-| Drawing | figure and mask are drawn in memory at the start of the fixation and copied to the screen when due (0.1.72, D81, preview; before: drawn when due) |
+| Drawing | figure and mask are drawn in memory at the start of the fixation and copied to the screen when due (0.1.72, D81; before: drawn when due) |
 | Answer | tap the left or right half of the screen (pictures of the two figures as buttons) |
 | Trials | 80 = 2 warm-up (24 frames) + 78 main; every 16th main trial "easy" (24 frames); rest placed by Psi-marginal over 1-30 frames (Prins 2013); long side balanced at every duration (0.1.58) |
-| Equal lines | 12 extra trials, 6 with both lines long, 6 with both short, spread over the run (0.1.68, D77, preview); no right answer, never scored; they show whether a person favours one side |
+| Equal lines | option `?itEqual=6`, default off (0.1.73, D82): 12 extra trials, 6 with both lines long, 6 with both short, spread over the run (0.1.68, D77); no right answer, never scored; they show whether a person favours one side |
 | Pacing | grey progress bar, visible during the whole test (0.1.64, D71; no right/wrong information); 2 self-paced breaks, after 27 and 53 trials (0.1.62, D69) |
 | Model | P(correct) = 1/2 + (1/2 - lapse) / (1 + exp(-b (ln x - ln a))); IT = a (75% point); slope 1-10 and lapse 0-0.06 marginalised |
 | Result | posterior median of a in frames and ms; 95% credible interval stored (shown only with `?dev=1`) |
@@ -189,7 +188,7 @@ shown to the PI as previews before it goes to `main`.
 10. **Draw in memory first** (PI's standing rule, 2026-12-30): whenever display speed matters, draw the picture in memory
    before it is due and only copy the finished picture to the screen, instead of drawing it piece by piece at the critical
    moment. A browser may postpone canvas drawing until the picture is used, so make it finish early. Pattern to follow:
-   `ItFigure.prepare`, `warm` and `_copy` in `js/it.js` on branch `pulse-marker` (0.1.72, decision D81 there; not yet live).
+   `ItFigure.prepare`, `warm` and `_copy` in `js/it.js` (0.1.72, decision D81).
 
 Local run: `python3 -m http.server` in the repo root and open `http://localhost:8000/` (camera/QR and full screen
 need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags), `?admin=1` (downloads),
@@ -197,13 +196,12 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 ## 7. Current state and pilot findings
 
-State on 2026-12-30 (details and dates: top of [handoff.md](handoff.md)):
+State on 2026-12-31 (details and dates: top of [handoff.md](handoff.md)):
 
-- **Live (`main` = `web-app`): 0.1.71** (0.1.67 + spaces in IDs become underscores, D80; measurement unchanged, runs can be pooled with 0.1.67). Before it **0.1.67** (IT mask = random line pieces, progress bar, 2 breaks, thank-you screen; D69-D72, D74; not pooled with earlier versions). Before it **0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; replaced in 0.1.67). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
+- **Live (`main` = `web-app`): 0.1.73** (figure and mask drawn in memory first, D81-D82; same trials and pixels as 0.1.71). Before it **0.1.71** (0.1.67 + spaces in IDs become underscores, D80; measurement unchanged, runs can be pooled with 0.1.67). Before it **0.1.67** (IT mask = random line pieces, progress bar, 2 breaks, thank-you screen; D69-D72, D74; not pooled with earlier versions). Before it **0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; replaced in 0.1.67). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
   (0.1.55, D62), build hash + run QC + research-use label (0.1.57, D64). TOJ at 80 trials with the one-parameter
   curve (0.1.52-0.1.53, D59-D60).
-- **On branches, not live:** 0.1.72 figure and mask drawn in memory before they are shown (`pulse-marker`, D81, preview); 0.1.70 optional pulsing fixation mark (gentler than 0.1.69, D79) on top of 0.1.68 (`pulse-marker`, D78, preview); 0.1.68
-  equal-line trials (`equal-lines`, D77, preview); 0.1.60 leg-strip
+- **On branches, not live:** 0.1.60 leg-strip
   mask (`solid-mask`, D67, rejected: motion cue);
   0.1.56 QR session codes (`qr-session`); 0.1.28 calibrated CI for the wheel
   (`ci-calibration`); 0.1.33/0.1.34 brief/dim grating (`grating-stimulus`). Next free version and decision: top of [handoff.md](handoff.md).
@@ -262,18 +260,11 @@ Near term (open items from [handoff.md](handoff.md) and the PI's decisions):
    Worker holding the GreenLight credentials, plus a `greenlight-<study>` entry in `UPLOAD_TARGETS` (waiting for the
    GreenLight import API specification).
 5. Timing check with photodiode or slow-motion video on the S22 and an iPhone; ruler check of size.
-6. **Side preference (current work, D76).** Sides are balanced at every duration (0.1.58, D65), but some testers still
-   do much better when the longer line is on one side. Order agreed with the PI on 2026-12-29:
-   a. DONE: runs of 2026-12-30 analysed with the per-run correction fixed beforehand (constant c, own run's data only);
-      repeats did not agree better after it;
-   b. RUNNING: preview (0.1.68, also in 0.1.69) with equal-line trials (both long, both short) to separate a favourite side from unequal
-      seeing; read as planned in D77, with the runs of c;
-   c. RUNNING alongside b (PI, 2026-12-30): preview 0.1.70, centre marker that pulses just before the figure, off by
-      default. `?itPulse=2&itEqual=12` mixes pulsing and steady trials within one run, so two runs of the person with the
-      lean give a first answer to b and c; test plan and reading: D78. The first pulse (0.1.69) was very
-      distracting for the developer; 0.1.70 is smaller and earlier and must be tried by the developer before other testers;
-   So far the corrected scores were less repeatable in simulation, so the advice is to keep the score and report the
-   preference as a flag; the PI has not decided this. Reasoning: D76 in [handoff.md](handoff.md).
+6. **Side preference (D76-D82).** Sides are balanced at every duration (0.1.58, D65), but some testers still do better when
+   the longer line is on one side. Done: a correction from each run's own data (repeats did not agree better after it),
+   equal-line trials (one tester with a lean favoured the same side there too, in both kinds) and a pulsing centre marker
+   (no sign of help); both are link options, off by default. Advice: keep the score and report the preference as a flag; the
+   PI has not decided this. Results: D82 in [handoff.md](handoff.md).
 7. Clean up old preview folders under `preview/` once they are no longer needed.
 8. Mask: 0.1.59 checks ~2x easier than the bars on iPhones; 0.1.61 solid rectangle too weak (developer at the floor);
    0.1.65 (D72) line pieces are the default since 0.1.67 (off the floor on the S22). The PI decided that no
@@ -325,7 +316,7 @@ regulatory item moves. Detailed reasoning still goes to [handoff.md](handoff.md)
 | Document | What it holds |
 |---|---|
 | [design.md](design.md) | full design of IT and TOJ with parameters, reasons, simulations, Methods draft, verified references |
-| [handoff.md](handoff.md) | current state, version history, all decisions D1-D81 with the PI's reasons |
+| [handoff.md](handoff.md) | current state, version history, all decisions D1-D82 with the PI's reasons |
 | [regulatory/](regulatory/README.md) | development rules, intended purpose, requirements, risk log, QC limits, measurement change log |
 | [study_questions.md](study_questions.md) | questions a validation study must answer (groups A-H), with references |
 | [it_design.md](it_design.md) | IT design simulations (trial count, priors) |
