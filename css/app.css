@@ -127,3 +127,60 @@ button.icon svg circle { fill: #111; }
   #scr-start .known-id { font-size: 1.3rem; padding: 3px 10px; } #scr-start .small { font-size: .75rem; line-height: 1.25; }
   #pid-known { gap: 4px; } #scr-start #btn-lang { width: 80px; height: 54px; padding: 6px; }
 }
+
+/* ---------- 0.1.74 (D83): look of the start, display-check, thank-you and result screens ----------
+   Only these four screens. The instructions, practice, break, pause and test screens keep their look. The backgrounds stay
+   almost white (no dark or strongly coloured areas), so the eyes meet the white test screen adapted as before. */
+#scr-start, #scr-check, #scr-thanks, #scr-result { background: #f3f7fc; box-shadow: 0 0 0 100vmax #f3f7fc; clip-path: inset(0 -100vmax); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .mark { flex: 0 0 auto; width: 64px; height: 44px; }
+#start-title { color: #12315f; line-height: 1.2; }
+#scr-start button, #scr-check button, #scr-thanks button, #scr-result button { border-radius: 14px; }
+#scr-start button.secondary, #scr-check button.secondary, #scr-result button.secondary { background: #fff; }
+#scr-start button.primary, #scr-check button.primary, #scr-thanks button.primary, #scr-result button.primary {
+  box-shadow: 0 2px 6px rgba(18, 49, 95, .28); }
+#btn-begin { font-size: 1.25rem; }
+#scr-start .known-id, #scr-start input#pid { background: #fff; border-radius: 12px; }
+/* symbols before the button texts (the texts are set by js/i18n.js, so the symbols live here) */
+#btn-scan::before, #btn-history::before, #btn-upload::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em;
+  margin-right: .55em; vertical-align: -.28em; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+#btn-scan { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z'/%3E%3C/svg%3E"); }
+#btn-history { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E"); }
+#btn-upload { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M4 16v4h16v-4'/%3E%3C/svg%3E"); }
+/* display check: the answer large, the numbers small */
+#check-msg[hidden] { display: none; }
+#check-result > span { display: block; }
+#check-result .ok, #check-result .bad { font-size: 1.35rem; line-height: 1.25; }
+#check-result .bad { color: #8a3b00; }
+#check-result .todo { margin-top: 6px; }
+#check-result .small { margin-top: 8px; color: #44505e; }
+#scr-check canvas.square { height: min(62vh, 34vw); }
+/* thank you */
+#scr-thanks { align-items: center; text-align: center; max-width: none; }
+#scr-thanks .tick { height: min(30vh, 130px); flex: 0 0 auto; }
+#scr-thanks h2 { color: #12315f; }
+#scr-thanks p { max-width: 640px; }
+.tick .stroke { stroke-dasharray: 1; animation: tickdraw .6s .15s ease-out both; }
+@keyframes tickdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .tick .stroke { animation: none; } }
+/* result */
+#scr-result #res-plot { border: 1px solid #d5dfec; border-radius: 14px; }
+#res-main .est { font-size: 2rem; line-height: 1.2; color: #12315f; }
+@media (orientation: landscape) and (max-height: 340px) {
+  .brand .mark { width: 46px; height: 32px; } .brand { gap: 8px; }
+  #btn-begin { font-size: 1.1rem; } #scr-thanks { gap: 8px; }
+}
+/* 0.1.74: low screens (small phones, or the browser's address bar showing): the longest texts (Hungarian, failed quality
+   check or wrong refresh rate) must fit without scrolling */
+@media (orientation: landscape) and (max-height: 380px) {
+  #scr-result.two { grid-template-columns: 1fr 1fr; padding-top: 6px; padding-bottom: 6px; }
+  #scr-result .col { gap: 5px; } #scr-result button { padding: 7px 10px; }
+  #scr-result .small { font-size: .78rem; line-height: 1.25; } #res-main .est { font-size: 1.6rem; }
+  #res-main { font-size: 1.05rem; line-height: 1.25; } #qc-fail { font-size: .9rem; line-height: 1.2; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  #scr-check.two { grid-template-columns: 2fr 1fr; padding-top: 6px; padding-bottom: 6px; } #scr-check .col { gap: 5px; }
+  #scr-check canvas.square { height: min(55vh, 26vw); }
+  #check-result { line-height: 1.25; } #check-result .ok, #check-result .bad { font-size: 1.15rem; }
+  #check-result .todo, #check-result .small { margin-top: 3px; } #scr-check button { padding: 7px 12px; }
+}

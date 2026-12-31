@@ -18,7 +18,11 @@
 
 <section id="scr-start" class="screen two">
   <div class="col">
-    <h1 id="start-title" data-i18n="title">Temporal Resolution Test</h1>
+    <!-- 0.1.74 (D83): app mark (an eye with clock hands) beside the title -->
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 44" aria-hidden="true"><path d="M3 22 C 14 5, 50 5, 61 22 C 50 39, 14 39, 3 22 Z" fill="#fff" stroke="#1b4f9c" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="22" r="11.5" fill="#1b4f9c"/><path d="M32 14.5 V22 L37 25" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 id="start-title" data-i18n="title">Temporal Resolution Test</h1>
+    </div>
     <div id="pid-known" class="known" hidden>
       <span class="small" data-i18n="participant">Participant</span>
       <span id="pid-known-id" class="known-id"></span>
@@ -115,6 +119,8 @@
 
 <!-- 0.1.62 (D69): end of the run, before the result and upload screen -->
 <section id="scr-thanks" class="screen mid" hidden>
+  <!-- 0.1.74 (D83): one tick, drawn once; the same picture whatever the result -->
+  <svg class="tick" viewBox="0 0 160 90" aria-hidden="true"><g class="dots"><circle cx="18" cy="30" r="5" fill="#f0b429"/><circle cx="34" cy="66" r="4" fill="#7fa6dc"/><circle cx="40" cy="14" r="3.5" fill="#5bb98c"/><circle cx="142" cy="28" r="5" fill="#5bb98c"/><circle cx="126" cy="68" r="4" fill="#f0b429"/><circle cx="121" cy="12" r="3.5" fill="#7fa6dc"/></g><circle cx="80" cy="45" r="36" fill="#1b4f9c"/><path class="stroke" pathLength="1" d="M63 46 L75 58 L98 33" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <h2 data-i18n="thanksTitle">Thank you!</h2>
   <p data-i18n="thanksMsg">The test is finished.</p>
   <p id="thanks-qc"></p>

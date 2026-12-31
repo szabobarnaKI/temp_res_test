@@ -1,4 +1,6 @@
 # temp_res_test web app handoff
+**PROPOSAL (2026-12-31, thread "Make app pages more appealing"): 0.1.74 (D83) on branch nicer-pages, NOT live, no preview published;
+waits for Barna's go. Next free after it: 0.1.75, D84.**
 **CURRENT (2026-12-31): live 0.1.73 (= 0.1.71 + figure and mask drawn in memory first; pulse and equal lines are link options,
 default off; D82). Preview 0.1.72 stays at preview/pulse-marker/. Next free version 0.1.74, next free decision D83. Older "next
 free" notes below are history.**
@@ -123,6 +125,12 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D83 2026-12-31 (Barna: "Propose changes that make the app more visually appealing for the users, but not distracting during
+  the measurements"; 0.1.74, branch nicer-pages, proposal): only the start, display-check, thank-you and result screens change.
+  Backgrounds almost white (#f3f7fc) so the eyes are not adapted to a dark or coloured screen before the test. Check: ring
+  that fills once (js/checkring.js, drawn in memory, same frame loop as before) instead of the black-and-white wheel, then a
+  still tick or exclamation mark; answer large, numbers small. Thank-you: one tick, the same whatever the result. Only
+  animation outside the check: that tick is drawn once (0.6 s, off with the phone's reduced-motion setting). No new texts.
 - D82 2026-12-31 (Barna, card: "Only drawing in memory"; 0.1.73, live): 0.1.72 goes live with `itPredraw` 1, `itPulse` 0 and
   `itEqual` 0 (was 6 in the previews). Runs are the same as in 0.1.71 trial by trial and pixel by pixel. The options stay
   available in the link (`?itEqual=6`, `?itPulse=2`).

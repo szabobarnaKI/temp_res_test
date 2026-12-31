@@ -28,5 +28,6 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-S1 | Stimulus size from device tables, no user calibration | screen: S22 lookup; iPhone keys |
 | REQ-L1 | All texts in en/sv/nb/da/hu with the same placeholders | i18n tests |
 | REQ-L2 | "For research use only. Not for diagnosis." on start and result screens | headless check (manual) |
+| REQ-L3 | The look of the start, display-check, thank-you and result screens does not reach the instructions, practice, break, pause or test screens; all languages fit without scrolling from 568x320 | checkring: "the new look is limited"; headless check of all languages (manual) |
 | REQ-D2 | Participant ID: spaces at the ends dropped, spaces inside become one underscore, other disallowed characters refused, max. 64 characters | core: "spaces in an ID", "QR payloads" |
 | REQ-D1 | Uploads go only to named targets, never overwrite | upload: worker tests |

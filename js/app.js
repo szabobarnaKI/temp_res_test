@@ -6,6 +6,7 @@ import { frameStats, missedInARow } from './framestats.js';
 import { firthLogit } from './firth.js';
 import { parseQrPayload, cleanId } from './qrpayload.js';
 import { toCsv, trialRows, frameRows, TRIAL_COLS, FRAME_COLS } from './csv.js';
+import { CheckRing } from './checkring.js';
 import { WHEEL_DEFAULTS, makeWheel } from './wheel.js';
 import { detectScale, detectVersions } from './screensize.js';
 import { t, num, LANG, LANGS, LANG_NAMES, applyStatic, chooseLang } from './i18n.js';
@@ -200,12 +201,13 @@ async function requestFullscreenAndWakeLock() {
 }
 
 // ---------- refresh-rate check ----------
-async function measureRate(wheel, ms = 2500, warm = 500) {
+const CHECK_MS = 2500, CHECK_WARM = 500, CHECK_DEG_PER_MS = 0.09;
+async function measureRate(wheel, ms = CHECK_MS, warm = CHECK_WARM) {
   const ts = []; let t0 = null;
   for (;;) {
     const t = await raf();
     if (t0 === null) t0 = t;
-    wheel.draw((t - t0) * 0.09);
+    wheel.draw((t - t0) * CHECK_DEG_PER_MS);
     if (t - t0 >= warm) ts.push(t);
     if (t - t0 >= warm + ms) break;
   }
@@ -217,17 +219,21 @@ let afterCheck = 'instr';
 async function runCheck(next) {
   afterCheck = next; show('scr-check');
   $('btn-check-ok').hidden = true; $('btn-check-retry').hidden = true; $('check-result').textContent = '';
-  const w = makeWheel(cfg.stim, $('check-canvas'), { diameterMm: 30, contrast: cfg.contrast }); w.setScale(state.pxPerMm);
+  $('check-msg').hidden = false;
+  // 0.1.74 (D83): a ring that fills once instead of the turning wheel; the measurement itself is unchanged
+  const w = new CheckRing($('check-canvas'), (CHECK_MS + CHECK_WARM) * CHECK_DEG_PER_MS);
   const s = await measureRate(w);
-  w.clear();
   const hz = s.medianHz;
   state.calib = { hz, nominalMs: s.medianMs, meanHz: s.meanHz, gaps: s.gaps, dropped: s.dropped };
   const okRate = hz >= cfg.minHz && hz <= cfg.maxHz;
-  $('check-result').innerHTML = t('refreshHtml', { hz: num(hz), mean: num(s.meanHz), gaps: s.gaps,
-    max: cfg.maxGapMs, n: s.nFrames }) + '<br>'
-    + (okRate ? `<span class="ok">${t('rateOk', { hz: cfg.targetHz })}</span>`
-      : `<span class="bad">${t('rateNeed', { hz: cfg.targetHz, min: cfg.minHz, max: cfg.maxHz })} `
-        + t(hz > cfg.maxHz ? 'rateTooHigh' : 'rateTooLow') + '</span>');
+  w.done(okRate);
+  // 0.1.74 (D83): the answer first and large, the measured numbers small below it
+  $('check-msg').hidden = true;
+  $('check-result').innerHTML = (okRate ? `<span class="ok">${t('rateOk', { hz: cfg.targetHz })}</span>`
+    : `<span class="bad">${t('rateNeed', { hz: cfg.targetHz, min: cfg.minHz, max: cfg.maxHz })}</span>`
+      + `<span class="todo">${t(hz > cfg.maxHz ? 'rateTooHigh' : 'rateTooLow')}</span>`)
+    + `<span class="small">${t('refreshHtml', { hz: num(hz), mean: num(s.meanHz), gaps: s.gaps,
+      max: cfg.maxGapMs, n: s.nFrames })}</span>`;
   $('btn-check-retry').hidden = false; $('btn-check-ok').hidden = !okRate;
 }
 $('btn-check-retry').onclick = () => runCheck(afterCheck);
@@ -789,6 +795,8 @@ function renderTojResult(meta, attempts, fit, valid) {
   resultButtons(meta, attempts, fit);
 }
 
+// 0.1.74 (D83): plot colours and a larger axis font (13 px, was 11) for the result screen; the plotted values are unchanged
+const PLOT = Object.freeze({ grid: '#cfd8e3', text: '#26323f', curve: '#7fa6dc', dot: '#1b4f9c', mark: '#b45309', font: '13px system-ui' });
 /** P(answer "left first") against the signed SOA in frames (> 0 = left first), with the fitted curve */
 function plotToj(valid, fit) {
   const c = $('res-plot'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
@@ -798,7 +806,7 @@ function plotToj(valid, fit) {
   const sx = a => a.dir * (a.shownFrames ?? a.tojFrames);
   const hi = Math.max(5, ...valid.map(a => Math.abs(sx(a)))) + 1;
   const X = v => L + (v + hi) / (2 * hi) * (W - L - Rm), Y = p => T + (1 - p) * (H - T - B2);
-  g.strokeStyle = '#999'; g.lineWidth = 1; g.font = '11px system-ui'; g.fillStyle = '#333';
+  g.strokeStyle = PLOT.grid; g.lineWidth = 1; g.font = PLOT.font; g.fillStyle = PLOT.text;
   for (const p of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(W - Rm, Y(p)); g.stroke(); g.fillText(f2(p, 1), 4, Y(p) + 4); }
   g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(0), Y(1)); g.stroke();
   const step = hi > 24 ? 10 : 5;
@@ -807,20 +815,20 @@ function plotToj(valid, fit) {
   g.textAlign = 'right'; g.fillText(t('tojAxis'), W - Rm, H - 8); g.textAlign = 'left';
   g.fillText(t('tojPLeft'), L + 4, T + 12);
   if (Number.isFinite(fit.jnd)) {
-    g.strokeStyle = '#1b4f9c'; g.lineWidth = 2; g.beginPath();
+    g.strokeStyle = PLOT.curve; g.lineWidth = 3; g.beginPath();
     for (let k = 0; k <= 200; k++) { const v = -hi + 2 * hi * k / 200, p = pLeft(v, fit.jnd, fit.pss, fit.lapse);
       k ? g.lineTo(X(v), Y(p)) : g.moveTo(X(v), Y(p)); }
     g.stroke();
-    if (fit.validCurve) { g.strokeStyle = '#d00'; g.setLineDash([4, 3]);
+    if (fit.validCurve) { g.strokeStyle = PLOT.mark; g.lineWidth = 2; g.setLineDash([4, 3]);
       for (const v of [fit.pss - fit.jnd, fit.pss + fit.jnd]) { g.beginPath(); g.moveTo(X(v), Y(0)); g.lineTo(X(v), Y(1)); g.stroke(); }
       g.setLineDash([]); }
   }
   const bins = new Map();
   for (const a of valid) { const v = sx(a); if (!bins.has(v)) bins.set(v, []); bins.get(v).push(a.response === 'cw' ? 1 : 0); }
-  g.fillStyle = '#000';
+  g.fillStyle = PLOT.dot; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.setLineDash([]);
   for (const [x, m] of bins) {
     const p = m.reduce((q, v) => q + v, 0) / m.length;
-    g.beginPath(); g.arc(X(x), Y(p), 2 + 1.5 * Math.sqrt(m.length), 0, 2 * Math.PI); g.fill();
+    g.beginPath(); g.arc(X(x), Y(p), 2 + 1.5 * Math.sqrt(m.length), 0, 2 * Math.PI); g.fill(); g.stroke();
   }
 }
 
@@ -834,25 +842,25 @@ function plotIt(valid, fit, xOf = a => a.itFrames, est = fit.it) {   // 0.1.51: 
   const hi = Math.max(10, ...valid.map(xOf)) + 1;
   // log axis in frames: thresholds of young and old people differ by a factor, not a difference
   const X = v => L + Math.log(v / 0.8) / Math.log(hi / 0.8) * (W - L - Rm), Y = p => T + (1 - p) * (H - T - B);
-  g.strokeStyle = '#999'; g.lineWidth = 1; g.font = '11px system-ui'; g.fillStyle = '#333';
+  g.strokeStyle = PLOT.grid; g.lineWidth = 1; g.font = PLOT.font; g.fillStyle = PLOT.text;
   for (const p of [0.5, 0.75, 1]) { g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(W - Rm, Y(p)); g.stroke(); g.fillText(f2(p, 2), 4, Y(p) + 4); }
   for (const v of [1, 2, 5, 10, 20, 50].filter(v => v < hi && X(v) < W - Rm - 60)) g.fillText(String(v), X(v) - 3, H - 8);
   g.textAlign = 'right'; g.fillText(t('itFrames'), W - Rm, H - 8); g.textAlign = 'left';
   g.fillText(t('itPCorrect'), L + 4, T + 12);
   if (Number.isFinite(est)) {
-    g.strokeStyle = '#1b4f9c'; g.lineWidth = 2; g.beginPath();
+    g.strokeStyle = PLOT.curve; g.lineWidth = 3; g.beginPath();
     for (let k = 0; k <= 100; k++) { const v = 0.8 * Math.pow(hi / 0.8, k / 100), p = curve(v);
       k ? g.lineTo(X(v), Y(Math.max(p, 0.4))) : g.moveTo(X(v), Y(Math.max(p, 0.4))); }
     g.stroke();
-    if (fit.validCurve) { g.strokeStyle = '#d00'; g.setLineDash([4, 3]);
+    if (fit.validCurve) { g.strokeStyle = PLOT.mark; g.lineWidth = 2; g.setLineDash([4, 3]);
       g.beginPath(); g.moveTo(X(est), Y(0.5)); g.lineTo(X(est), Y(1)); g.stroke(); g.setLineDash([]); }
   }
   const bins = new Map();
   for (const a of valid) { const x = xOf(a); if (!bins.has(x)) bins.set(x, []); bins.get(x).push(a.match); }
-  g.fillStyle = '#000';
+  g.fillStyle = PLOT.dot; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.setLineDash([]);
   for (const [x, m] of bins) {
     const p = m.reduce((s, v) => s + v, 0) / m.length;
-    g.beginPath(); g.arc(X(x), Y(Math.max(p, 0.4)), 2 + 1.5 * Math.sqrt(m.length), 0, 2 * Math.PI); g.fill();
+    g.beginPath(); g.arc(X(x), Y(Math.max(p, 0.4)), 2 + 1.5 * Math.sqrt(m.length), 0, 2 * Math.PI); g.fill(); g.stroke();
   }
 }
 
@@ -913,22 +921,22 @@ function plot(valid, fit, meta) {
   const all = valid.map(xOf);
   const lo = Math.max(0, Math.min(...all) - bw / 2), hi = Math.max(...all) + bw / 2;
   const X = v => L + (v - lo) / (hi - lo) * (W - L - Rm), Y = p => T + (1 - p) * (H - T - B);
-  g.strokeStyle = '#999'; g.lineWidth = 1; g.font = '11px system-ui'; g.fillStyle = '#333';
+  g.strokeStyle = PLOT.grid; g.lineWidth = 1; g.font = PLOT.font; g.fillStyle = PLOT.text;
   for (const p of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, Y(p)); g.lineTo(W - Rm, Y(p)); g.stroke(); g.fillText(f2(p, p === 0.5 ? 1 : 0), 8, Y(p) + 4); }
   g.fillText(`${f2(lo, dpf ? 1 : 0)}`, L - 4, H - 8); g.textAlign = 'right'; g.fillText(`${f2(hi, dpf ? 1 : 0)} ${unit}`, W - Rm, H - 8); g.textAlign = 'left';
   g.fillText(t('pMatch'), L + 4, T + 12);
   if (fit.b1 !== undefined && Number.isFinite(fit.b1)) {
-    g.strokeStyle = '#1b4f9c'; g.lineWidth = 2; g.beginPath();
+    g.strokeStyle = PLOT.curve; g.lineWidth = 3; g.beginPath();
     for (let k = 0; k <= 100; k++) { const v = lo + (hi - lo) * k / 100; const p = 1 / (1 + Math.exp(-(fit.b0 + fit.b1 * v)));
       k ? g.lineTo(X(v), Y(p)) : g.moveTo(X(v), Y(p)); }
     g.stroke();
-    if (fit.validCurve && fit.v50 >= lo && fit.v50 <= hi) { g.strokeStyle = '#d00'; g.setLineDash([4, 3]);
+    if (fit.validCurve && fit.v50 >= lo && fit.v50 <= hi) { g.strokeStyle = PLOT.mark; g.lineWidth = 2; g.setLineDash([4, 3]);
       g.beginPath(); g.moveTo(X(fit.v50), Y(0)); g.lineTo(X(fit.v50), Y(1)); g.stroke(); g.setLineDash([]); }
   }
-  g.fillStyle = '#000';
+  g.fillStyle = PLOT.dot; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.setLineDash([]);
   for (const at of bins.values()) {
     const v = at.reduce((s, a) => s + xOf(a), 0) / at.length, p = at.reduce((s, a) => s + a.match, 0) / at.length;
-    g.beginPath(); g.arc(X(v), Y(p), 2 + 1.5 * Math.sqrt(at.length), 0, 2 * Math.PI); g.fill();
+    g.beginPath(); g.arc(X(v), Y(p), 2 + 1.5 * Math.sqrt(at.length), 0, 2 * Math.PI); g.fill(); g.stroke();
   }
 }
 
