@@ -41,3 +41,13 @@ test('0.1.41 language order: ?lang= > remembered flag > phone language > English
   assert.equal(resolveLang({ query: 'nb', stored: 'hu', languages: ['sv'] }), 'nb'); // test link wins
   for (const l of LANGS) assert.ok(LANG_NAMES[l]);
 });
+
+test('0.1.79 instructions: wrong answers are expected, in every language, hidden for the wagon wheel (D88)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const instr = html.slice(html.indexOf('id="scr-instr"'), html.indexOf('id="scr-test"'));
+  assert.match(instr, /<p id="limits-note" data-i18n="limitsNote" hidden>/);
+  assert.match(app, /\$\('limits-note'\)\.hidden = !BRIEF;/);
+  assert.equal(new Set(LANGS.map(l => STRINGS[l].limitsNote)).size, LANGS.length);   // translated, not copied
+});

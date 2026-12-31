@@ -67,6 +67,7 @@ if (IT) {
   document.querySelector('[data-i18n-html="instr2Html"]')?.setAttribute('data-i18n-html', `${o}Instr2Html`);
   $('btn-cw').setAttribute('data-i18n-aria', `${o}Left`); $('btn-ccw').setAttribute('data-i18n-aria', `${o}Right`);
 } else if (cfg.stim !== 0) document.querySelector('[data-i18n="instr1"]')?.setAttribute('data-i18n', 'instr1g');   // 0.1.31 grating text
+$('limits-note').hidden = !BRIEF;   // 0.1.79 (D88): not for the wagon wheel, which has no wrong answers
 applyStatic();   // 0.1.30: all static texts in the phone's language (js/i18n.js)
 
 // 0.1.42 (Barna): IT start-screen title = English name; in other languages the translated name follows, smaller, in brackets

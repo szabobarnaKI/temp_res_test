@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.79 | 2026-12-31 | D88 | instructions (IT and TOJ): note that the app deliberately tests the limits of the human eye and brain and that wrong answers are expected | possible (instruction: may change effort or guessing; trials, timing and scoring unchanged) |
 | 0.1.78 | 2026-12-31 | D87 | result plot is higher in portrait (was a low strip); its P(correct) axis starts at 0.4 (was 0) | no (picture only; plotted values unchanged) |
 | 0.1.77 | 2026-12-31 | D86 | display check ring and result plot are drawn again when the phone is turned (were stretched) | no (picture only; the check measures as before) |
 | 0.1.76 | 2026-12-31 | D85 | start screen: participant and change button in one field; start, thank-you and result screens fit in portrait | no (no test screen changed) |

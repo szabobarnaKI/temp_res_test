@@ -138,7 +138,8 @@ should fix them (for example, phone held at a comfortable reading distance, abou
 2. **Display check** (Section 3): refresh rate and frame stability; OK only at 55-65 Hz.
 3. **Instructions** (one screen, no scrolling): look at the mark in the middle; a figure with two lines flashes
    very briefly and is then covered by a pattern; tap the left half of the screen if the left line was longer, the
-   right half if the right line was longer; take your time; if unsure, guess. The screen states the number of trials
+   right half if the right line was longer; take your time; if unsure, guess. A framed note says that the app deliberately tests the limits of the human eye
+   and brain and that wrong answers are expected (0.1.79, D88; IT and TOJ, not the wagon wheel). The screen states the number of trials
    and the approximate duration. Two buttons: **Start** (test at once) and **Practice first** (Section 13).
 4. **Test**: 80 trials (Section 11). A neutral grey progress bar at the top edge is visible during the whole test
    (0.1.64, D71; 0.1.62-0.1.63: only between trials; before: a trial number). Its length changes only at the start of
@@ -628,6 +629,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.79 | 2026-12-31 | instructions say that the test explores the limits of eye and brain and that wrong answers are expected (IT, TOJ) | D88 |
 | 0.1.78 | 2026-12-31 | result plot in portrait takes the height left on the page, up to a square; P(correct) axis starts at 0.4 (was 0) | D87 |
 | 0.1.77 | 2026-12-31 | ring of the display check and result plot keep their shape when the phone is turned | D86 |
 | 0.1.76 | 2026-12-31 | start screen fits in portrait; participant and change button in one field | D85 |
