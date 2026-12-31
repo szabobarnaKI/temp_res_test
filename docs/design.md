@@ -544,8 +544,7 @@ and the data route must be approved by the institution (both GitHub and Cloudfla
   different phones never mix (D31). The phone remembers the last participant to make repeated testing quick.
 - **Test-retest reliability has not been established yet.** A formal reliability study (within-day and
   between-day, intraclass correlation, standard error of measurement, practice effects across sessions) is needed. The
-  validation questions a study must answer are listed in `docs/study_questions.md` (written for the wheel test; the
-  same questions apply to IT).
+  validation questions a study must answer are listed in `docs/study_questions.md`.
 
 ## 18. Parameter reference
 

@@ -58,6 +58,7 @@ The short version:
    120 Hz could not be held by any web method for more than ~3 s after a touch (Galaxy S22). Low contrast or brief
    wheels would have helped but are unsuitable for elderly patients. Evidence: [reversal_vs_guess.md](reversal_vs_guess.md),
    [journal.md](journal.md), decisions D1-D42 in [handoff.md](handoff.md). Still runnable with `?test=0`.
+   It may be considered again if phone technology and hardware standards improve (PI, D92).
 2. **Lesson that shapes everything since:** on a phone, test **"how much time do you need"** (thresholds of several
    frames, no ceiling) rather than **"up to which rate can you follow"** (capped at 30 Hz).
 3. **Masked inspection time chosen (0.1.35, D43).** A literature review (2026-12-15) ranked masked IT first: long
@@ -316,9 +317,10 @@ regulatory item moves. Detailed reasoning still goes to [handoff.md](handoff.md)
 | Document | What it holds |
 |---|---|
 | [design.md](design.md) | full design of IT and TOJ with parameters, reasons, simulations, Methods draft, verified references |
-| [handoff.md](handoff.md) | current state, version history, all decisions D1-D91 with the PI's reasons |
+| [handoff.md](handoff.md) | current state, version history, all decisions D1-D92 with the PI's reasons |
 | [regulatory/](regulatory/README.md) | development rules, intended purpose, requirements, risk log, QC limits, measurement change log |
-| [study_questions.md](study_questions.md) | questions a validation study must answer (groups A-H), with references |
+| [study_questions.md](study_questions.md) | questions a validation study must answer (groups A-H), written for IT since 2026-12-31, with references |
+| [study_questions_wheel.md](study_questions_wheel.md) | the same journal for the abandoned wagon wheel test (archive) |
 | [it_design.md](it_design.md) | IT design simulations (trial count, priors) |
 | [reversal_vs_guess.md](reversal_vs_guess.md), [sim_0.1.17.md](sim_0.1.17.md), [sim_0.1.27.md](sim_0.1.27.md), [sim_0.1.29.md](sim_0.1.29.md) | wagon-wheel analyses (historical) |
 | [journal.md](journal.md) | round-by-round history (search, do not read whole) |

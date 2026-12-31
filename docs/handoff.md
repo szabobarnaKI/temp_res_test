@@ -1,6 +1,6 @@
 # temp_res_test web app handoff
 **CURRENT (2026-12-31): live 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
-icon. Next free version 0.1.82, next free decision D92 (D91 = two decisions without an app change).**
+icon. Next free version 0.1.82, next free decision D93 (D91, D92 = decisions without an app change).**
 **Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
 lower only for lower points.**
 **Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
@@ -137,6 +137,10 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D92 2026-12-31 (Barna: "Note in the journal that the original wagon wheel test was abandoned as it was possible to hit the technical
+  limits of the current phone technology with 60Hz refresh rate, but may be taken into consideration again if technology and
+  hardware standards improve."; no app change): docs/study_questions.md rewritten for inspection time, same question
+  numbers; the wheel version is kept as docs/study_questions_wheel.md.
 - D91 2026-12-31 (Barna: "agree" to both; no app change): 1) the IT score stays uncorrected for a side preference; a preference
   is only reported as a flag when runs are analysed (not a message in the app). 2) The IT test stays at 80 trials; 24 more
   would take about 80 s and lower the run-to-run variation only from about 16% to 14% in simulation.
