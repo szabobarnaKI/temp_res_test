@@ -1,8 +1,8 @@
 # temp_res_test web app handoff
-**BUILT, NOT LIVE (2026-12-31): 0.1.79 (D88; branch mistakes-expected; thread "Tell testers mistakes are expected") = 0.1.78 + note
-on the instructions screen that wrong answers are expected. Next free after it 0.1.80, D89.**
-**CURRENT (2026-12-31): live 0.1.78 (D87; Barna, card: "Live, axis from 0.4"; branch plot-portrait) = 0.1.77 + higher result
-plot in portrait, P(correct) axis from 0.4. Next free version 0.1.79, next free decision D88.**
+**CURRENT (2026-12-31): live 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
+instructions screen that wrong answers are expected. Next free version 0.1.80, next free decision D89.**
+**Before it (2026-12-31): 0.1.78 (D87; Barna, card: "Live, axis from 0.4"; branch plot-portrait) = 0.1.77 + higher result
+plot in portrait, P(correct) axis from 0.4.**
 **Before it (2026-12-31): 0.1.77 (D86; Barna, card: "Put it live") = 0.1.76 + ring and result plot keep their shape when the phone
 is turned.**
 **Before it (2026-12-31): 0.1.76 (D85; Barna, card: "Put it live") = 0.1.75 + start screen fits in portrait.**
@@ -134,7 +134,7 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
 
 ## Decisions
 - D88 2026-12-31 (Barna: "In the instructions, include that the app tests the limits of the human eye and brain deliberatedly, and
-  it is expected that the test feels impossible to complete without wrong answers."; 0.1.79): framed note (key limitsNote, five
+  it is expected that the test feels impossible to complete without wrong answers."; 0.1.79, live): framed note (key limitsNote, five
   languages) on the instructions screen of IT and TOJ; not for the wagon wheel, which has no wrong answers. Right column
   in landscape, below the instructions in portrait. Paddings and text of that screen are smaller only on small phones.
 - D87 2026-12-31 (Barna: "The results graph is vertically compressed in portrait."; 0.1.78, live): cause = fixed low plot height in portrait
