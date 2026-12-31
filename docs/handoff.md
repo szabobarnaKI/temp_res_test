@@ -1,4 +1,5 @@
 # temp_res_test web app handoff
+**READY, NOT LIVE (2026-12-31): 0.1.77 (D86) on branch ring-rotate. Next free after it: 0.1.78, D87.**
 **CURRENT (2026-12-31): live 0.1.76 (D85; Barna, card: "Put it live") = 0.1.75 + start screen fits in portrait. Next free version
 0.1.77, next free decision D86.**
 **Before it (2026-12-31): 0.1.75 (D84; Barna, card: "Put it live") = 0.1.74 + bird picture on the start screen.**
@@ -128,6 +129,10 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D86 2026-12-31 (Barna: the new image on the refresh-rate page "is ok in portrait but becomes horizontally compressed in
+  landscape"; 0.1.77, branch ring-rotate): cause = the ring was sized once, before Continue turns the phone to landscape, and its
+  box was not square in portrait. Now redrawn on a size change; the same for the result plot. Check every page by TURNING the
+  phone while it is open, not only by opening it in each orientation.
 - D85 2026-12-31 (Barna: "The first page does not fit on a screen in portrait format. Can you merge the participant name and the
   button to change the participant into a single field, to spare space?"; 0.1.76, live): one field = button
   #btn-change-user. In portrait the page is as high as the visible screen and the picture takes the height that is left.

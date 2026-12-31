@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.77 | 2026-12-31 | D86 | display check ring and result plot are drawn again when the phone is turned (were stretched) | no (picture only; the check measures as before) |
 | 0.1.76 | 2026-12-31 | D85 | start screen: participant and change button in one field; start, thank-you and result screens fit in portrait | no (no test screen changed) |
 | 0.1.75 | 2026-12-31 | D84 | still picture (bird in flight) on the start screen | no (start screen only) |
 | 0.1.74 | 2026-12-31 | D83 | new look of the start, display-check, thank-you and result screens; the check shows a ring that fills once instead of the turning wheel | no (trials, timing, scoring and limits unchanged; the check still measures for 3 s with a full canvas redraw per frame) |

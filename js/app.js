@@ -745,7 +745,7 @@ function renderResult(meta, attempts, fit) {
     : `<div class="bad">${t('noV50')}</div>`;
   show('scr-result');          // plot needs the screen visible to know its size
   resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
-  plot(valid, fit, meta);
+  keepPlot(() => plot(valid, fit, meta));
 }
 
 // 0.1.35: inspection time result: IT in frames (75% correct) with its 95% credible interval, and in ms
@@ -761,7 +761,7 @@ function renderItResult(meta, attempts, fit, valid) {
     : `<div class="bad">${t('itNoRes')}</div>`;
   show('scr-result');
   resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
-  plotIt(valid, fit);
+  keepPlot(() => plotIt(valid, fit));
 }
 
 // 0.1.49 temporal order result: JND in frames (75% point beyond the PSS) and in ms; CI only with ?dev=1 (D49)
@@ -780,7 +780,7 @@ function renderTojResult(meta, attempts, fit, valid) {
       : `<div class="bad">${t('itNoRes')}</div>`;
     show('scr-result');
     resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
-    plotIt(valid, fit, a => a.shownFrames ?? a.tojFrames, fit.thr);
+    keepPlot(() => plotIt(valid, fit, a => a.shownFrames ?? a.tojFrames, fit.thr));
     return;
   }
   const est = fit.jnd > maxF ? `> ${maxF}` : f2(fit.jnd, 1);
@@ -792,11 +792,16 @@ function renderTojResult(meta, attempts, fit, valid) {
     : `<div class="bad">${t('itNoRes')}</div>`;
   show('scr-result');
   resultButtons(meta, attempts, fit);   // first: the quality notice can change the plot's width
-  plotToj(valid, fit);
+  keepPlot(() => plotToj(valid, fit));
 }
 
 // 0.1.74 (D83): plot colours and a larger axis font (13 px, was 11) for the result screen; the plotted values are unchanged
 const PLOT = Object.freeze({ grid: '#cfd8e3', text: '#26323f', curve: '#7fa6dc', dot: '#1b4f9c', mark: '#b45309', font: '13px system-ui' });
+// 0.1.77 (D86): the plot is drawn again when its size changes (phone turned on the result screen), so it is never stretched
+let redrawPlot = null;
+function keepPlot(draw) { redrawPlot = draw; draw(); }
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (!$('scr-result').hidden) redrawPlot?.(); }).observe($('res-plot'));
+
 /** P(answer "left first") against the signed SOA in frames (> 0 = left first), with the fitted curve */
 function plotToj(valid, fit) {
   const c = $('res-plot'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();

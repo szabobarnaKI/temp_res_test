@@ -13,12 +13,27 @@ export function ringShare(tMs, totalMs) { return Math.max(0, Math.min(1, tMs / t
 export class CheckRing {
   /** @param {number} fullDeg  the angle measureRate passes at the end of the check */
   constructor(canvas, fullDeg) {
-    this.c = canvas; this.g = canvas.getContext('2d'); this.fullDeg = fullDeg;
-    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
-    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
-    this.s = Math.min(canvas.width, canvas.height); this.R = this.s * 0.42; this.w = this.s * 0.07;
+    this.c = canvas; this.g = canvas.getContext('2d'); this.fullDeg = fullDeg; this.ok = null;
+    this.size();
+    // 0.1.77 (D86): the phone turns to landscape while this page opens, so the picture is made again for the new size.
+    // As in js/wheel.js the layout is read only after a size change, never on every frame.
+    this.dirty = false;
+    CheckRing.watch?.disconnect();
+    if (typeof ResizeObserver !== 'undefined') {
+      CheckRing.watch = new ResizeObserver(() => { this.dirty = true; if (this.ok !== null) this.done(this.ok); });
+      CheckRing.watch.observe(canvas);
+    }
+  }
+  size() {
+    const dpr = window.devicePixelRatio || 1, r = this.c.getBoundingClientRect();
+    if (!r.width) return;   // page hidden: keep the last picture
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (this.base && w === this.c.width && h === this.c.height) return;
+    this.c.width = w; this.c.height = h;
+    this.s = Math.min(w, h); this.R = this.s * 0.42; this.w = this.s * 0.07;
     this.base = this.layer(g => { this.arc(g, 1, RING_COLORS.track); this.phone(g); });
   }
+  fit() { if (this.dirty) { this.dirty = false; this.size(); } }
   layer(paint) {
     const c = document.createElement('canvas'); c.width = this.c.width; c.height = this.c.height;
     const g = c.getContext('2d'); paint(g); return c;
@@ -35,12 +50,14 @@ export class CheckRing {
   }
   put(layer) { this.g.clearRect(0, 0, this.c.width, this.c.height); this.g.drawImage(layer, 0, 0); }
   draw(deg) {
+    this.fit();
     this.put(this.base);
     const share = ringShare(deg, this.fullDeg);
     if (share > 0) this.arc(this.g, share, RING_COLORS.run);
   }
   /** still picture after the check: tick = the display fits the test, exclamation mark = it does not */
   done(ok) {
+    this.ok = ok; this.fit();
     this.put(this.layer(g => {
       const color = ok ? RING_COLORS.ok : RING_COLORS.bad, s = this.s, cx = this.c.width / 2, cy = this.c.height / 2;
       this.arc(g, 1, color);

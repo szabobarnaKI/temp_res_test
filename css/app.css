@@ -154,7 +154,7 @@ button.icon svg circle { fill: #111; }
 #check-result .bad { color: #8a3b00; }
 #check-result .todo { margin-top: 6px; }
 #check-result .small { margin-top: 8px; color: #44505e; }
-#scr-check canvas.square { height: min(62vh, 34vw); }
+#scr-check canvas.square { width: auto; height: min(62vh, 34vw); }
 /* thank you */
 #scr-thanks { align-items: center; text-align: center; max-width: none; }
 #scr-thanks .tick { height: min(30vh, 130px); flex: 0 0 auto; }
