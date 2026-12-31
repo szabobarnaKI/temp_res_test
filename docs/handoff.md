@@ -1,7 +1,7 @@
 # temp_res_test web app handoff
-**READY, NOT LIVE (2026-12-31): 0.1.76 (D85) on branch start-fit, start screen fits in portrait. Next free after it: 0.1.77, D86.**
-**CURRENT (2026-12-31): live 0.1.75 (D84; Barna, card: "Put it live") = 0.1.74 + bird picture on the start screen. Not yet seen on a
-real phone. Next free version 0.1.76, next free decision D85.**
+**CURRENT (2026-12-31): live 0.1.76 (D85; Barna, card: "Put it live") = 0.1.75 + start screen fits in portrait. Next free version
+0.1.77, next free decision D86.**
+**Before it (2026-12-31): 0.1.75 (D84; Barna, card: "Put it live") = 0.1.74 + bird picture on the start screen.**
 **Before it (2026-12-31): 0.1.74 (= 0.1.73 + new look of the start, display-check, thank-you and result screens; D83; Barna,
 card: "Put it live now"; measurement unchanged).**
 **Before it (2026-12-31): 0.1.73 (= 0.1.71 + figure and mask drawn in memory first; pulse and equal lines are link options,
@@ -129,7 +129,7 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
 
 ## Decisions
 - D85 2026-12-31 (Barna: "The first page does not fit on a screen in portrait format. Can you merge the participant name and the
-  button to change the participant into a single field, to spare space?"; 0.1.76, branch start-fit): one field = button
+  button to change the participant into a single field, to spare space?"; 0.1.76, live): one field = button
   #btn-change-user. In portrait the page is as high as the visible screen and the picture takes the height that is left.
 - D84 2026-12-31 (Barna: "propose some figure or background image for the very first page, that matches the app's purpose";
   card: "3. Bird in flight"; 0.1.75, live): still picture of one bird at five successive moments, start screen
