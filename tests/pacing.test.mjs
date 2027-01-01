@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { finishedTrials, progressShare, breakPoints, breakDue } from '../js/pacing.js';
 import { ItSession } from '../js/it.js';
 import { TojSession } from '../js/toj.js';
@@ -51,4 +52,19 @@ test('D69 break length goes into the CSV; D70 no schedule columns or settings', 
   assert.ok(!TRIAL_COLS.some(c => /^plan_|^run_no$|^prev_run/.test(c)));
   assert.ok(!Object.keys(cfg).some(k => /^plan/.test(k)));
   assert.throws(() => readConfig('?breaks=1.5')); assert.throws(() => readConfig('?bar=2'));
+});
+
+test('D95 the highlight of the last answer is cleared before a break and when the test starts again', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const body = name => app.slice(app.indexOf(`async function ${name}(`)).split('\n}\n')[0];
+  const brk = body('takeBreak'), run = body('runTrials');
+  assert.ok(brk.includes('clearChosen()') && brk.indexOf('clearChosen()') < brk.indexOf("show('scr-break')"));
+  assert.ok(run.includes('clearChosen()') && run.indexOf('clearChosen()') < run.indexOf('while (!s.done)'));
+});
+
+test('D95 the pause screen can show its text: no local variable t in runTrials', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const run = app.slice(app.indexOf('async function runTrials(')).split('\n}\n')[0];
+  assert.ok(run.includes("t('pauseHidden')"));
+  assert.ok(!/\b(const|let|var) t\b/.test(run));
 });

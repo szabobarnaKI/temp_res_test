@@ -364,7 +364,8 @@ pixels change; LCD and OLED panels differ in pixel response time (Section 19).
   the figure itself are ignored). The PI required the interface to be robust for elderly patients (D11).
 - **When answers count.** Taps are accepted only from mask onset; the first tap is the answer, and both buttons then
   turn grey until the next trial, so a double tap cannot answer the next trial. The chosen button turns blue, with a
-  40 ms vibration where the phone supports it.
+  40 ms vibration where the phone supports it. The blue ends when the next fixation starts (1 s before the figure) or, since
+  0.1.84, before a break (D95).
 - **Time-out.** If no answer is given within 30 s after the mask, the trial is invalid and repeated later.
 - **Scoring.** Correct = the half on the side of the long line.
 
@@ -631,6 +632,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.84 | 2027-01-01 | blue highlight of the last answer cleared before a break and after a pause (js/app.js clearChosen); pause screen repaired | D95 |
 | 0.1.83 | 2027-01-01 | frame duration of the display check = mean of the ordinary intervals instead of the median of rounded times (js/framestats.js framePeriod) | D94 |
 | 0.1.81 | 2026-12-31 | home-screen and browser-tab icon: the bird of the start screen with two paler copies behind it (css/app-icon.svg, PNG 180/192/512) | D90 |
 | 0.1.80 | 2026-12-31 | P(correct) axis of the result plot starts at 0.5, lower only when a point lies below it (js/plotaxis.js) | D89 |

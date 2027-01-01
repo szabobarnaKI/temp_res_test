@@ -429,7 +429,7 @@ async function runDemo(thenPractice = true) {
     await dwait(600, () => wheel.clear(false));                  // empty screen between rounds
   }
   hand.hidden = true; ring.hidden = true; $('btn-demo-skip').hidden = true;
-  for (const id of ['btn-cw', 'btn-ccw']) $(id).classList.remove('chosen');
+  clearChosen();
   caption(null);
   if (!state.aborted && thenPractice) {
     caption(t('demoNowYou'), 'info');
@@ -511,9 +511,12 @@ async function waitLandscape() {
   await wait(300);
   drawArrows();
 }
+// 0.1.84 (D95, Barna 2027-01-01): also cleared before a break and when the test starts again after a pause, so the last answer
+// is not still blue while the person looks back at the centre
+function clearChosen() { for (const id of ['btn-cw', 'btn-ccw']) $(id).classList.remove('chosen'); }
 function setButtons(on) {
   $('btn-ccw').disabled = !on; $('btn-cw').disabled = !on;
-  if (on) { $('btn-ccw').classList.remove('chosen'); $('btn-cw').classList.remove('chosen'); }
+  if (on) clearChosen();
   $('progress').style.visibility = on ? 'hidden' : 'visible';   // no text on screen while the wheel turns
   // 0.1.64 (D71, Barna: "Make the progress bar visible all time during the test"): on screen in every phase of a trial;
   // its length changes only in the blank after an answer (setBar in runOneIt), never while a figure or mask is shown
@@ -528,7 +531,7 @@ for (const [id, resp] of [['btn-ccw', 'ccw'], ['btn-cw', 'cw']]) {
     const wheelR = (BRIEF ? B.fig.ignoreMm : WHEEL_DEFAULTS.diameterMm / 2) * (state.pxPerMm || 5.5);
     if (Math.hypot(e.clientX - window.innerWidth / 2, e.clientY - window.innerHeight / 2) < wheelR) return;
     if (respond && !$(id).disabled) {
-      $(id).classList.add('chosen');                  // the chosen arrow stays highlighted until the next wheel
+      $(id).classList.add('chosen');                  // the chosen arrow stays highlighted until the next trial or a break
       try { navigator.vibrate?.(40); } catch { /* optional */ }
       respond(resp, e.timeStamp);
     }
@@ -615,6 +618,7 @@ async function takeBreak(i) {
   const t0 = performance.now();
   $('break-msg').textContent = t('breakMsg', { i, n: cfg.breaks + 1 });
   setBar('break-bar', progressShare(state.session.attempts, state.session.total));
+  clearChosen();
   show('scr-break');
   await tapOn('btn-break-go');
   return performance.now() - t0;
@@ -673,7 +677,7 @@ async function runTrials() {
   wheel = BRIEF ? new B.Figure($('stim'), { fig: B.fig, mode: B.mode }) : makeWheel(cfg.stim, $('stim'), { contrast: cfg.contrast });
   wheel.setScale(state.pxPerMm);
   wheel.draw(0); wheel.clear(false);   // 0.1.31: builds the grating raster now, not at the first wheel
-  drawArrows();
+  drawArrows(); clearChosen();
   const s = state.session;
   // speeds in deg/s follow the refresh rate measured in the last check (also after a pause), so every wheel moves
   // its planned deg/frame and none exceeds half the dot spacing per frame
@@ -694,11 +698,11 @@ async function runTrials() {
       await wait(cfg.breakReadyMs, () => wheel.clear(true));   // time to look back at the centre
     }
     if (state.breakMs !== undefined) { breakMs = state.breakMs; state.breakMs = undefined; }
-    const t = s.next();
+    const trial = s.next();   // not `t`: that hid the text function t() and the pause screen failed (0.1.30-0.1.83, D95)
     // counts every wheel shown, so it moves on every trial (0.1.17: no total, the interval protocol decides the
     // length as it goes)
     if (!barOn) $('progress').textContent = `${s.attempts.length + 1}`;
-    const { rec, rateOk } = await runOne(t);
+    const { rec, rateOk } = await runOne(trial);
     if (breakMs !== undefined) { rec.breakBeforeMs = Math.round(breakMs); breakMs = undefined; }
     if (rec.reason === 'aborted' || !rateOk) {
       running = false; barOn = false;
