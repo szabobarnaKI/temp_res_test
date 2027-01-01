@@ -36,3 +36,4 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-L5 | The page names a home-screen icon for iPhone (180 px) and Android (192, 512 px), opaque and square, and has no web app manifest, so the icon does not change how the app opens | icon tests |
 | REQ-D2 | Participant ID: spaces at the ends dropped, spaces inside become one underscore, other disallowed characters refused, max. 64 characters | core: "spaces in an ID", "QR payloads" |
 | REQ-D1 | Uploads go only to named targets, never overwrite | upload: worker tests |
+| REQ-IT-MASKBAL | The mask does not favour a side: in every IT mask the left and right leg ends, legs and halves are about equally black, the pattern order is new per run, independent of the longer side, and logged (0.1.85, D96) | it.test.mjs "IT balanced line mask"; tools/mask_balance_ref.py |

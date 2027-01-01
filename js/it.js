@@ -17,6 +17,7 @@ import { Session, shuffle } from './trials.js';
 import { Wheel } from './wheel.js';
 import { mulberry32 } from './trials.js';
 import { PULSE_MS } from './config.js';
+import { BALANCED_MASKS } from './masks.js';
 
 export function logGrid(lo, hi, n) {
   return Float64Array.from({ length: n }, (_, k) => lo * Math.pow(hi / lo, n === 1 ? 0 : k / (n - 1)));
@@ -160,6 +161,8 @@ export class ItSession extends Session {
     this.mainTotal = cfg.itWarmup + cfg.itTrials;
     this.halfRng = cfg.itPulse === 2 || cfg.itPredraw === 2 ? mulberry32(Math.floor(this.rng() * 2 ** 32)) : null; this.halfBags = new Map();
     this.equalPlan = equalPlan(cfg.itTrials, cfg.itEqual ?? 0, this.rng); this.equalAdded = 0;
+    // 0.1.85 (D96) balanced masks (itMask 5): own random stream from the run's seed
+    this.maskRng = cfg.itMask === 5 ? mulberry32(Math.floor(this.rng() * 2 ** 32)) : null; this.maskBag = [];
     this.total = this.mainTotal + this.equalPlan.length;
     for (let i = 0; i < cfg.itWarmup; i++) this.add(cfg.itWarmFrames, 'warmup');
   }
@@ -176,6 +179,22 @@ export class ItSession extends Session {
       this.bags.set(key, bag);
     }
     return bag.pop();
+  }
+  /** 0.1.85 (D96) next mask { seed, mirror } of the balanced list: shuffled per run, each pattern once before any comes again,
+   *  half of them mirrored (random), so small differences that are left cancel out. Independent of the answer. */
+  nextMask() {
+    if (!this.maskRng) return undefined;
+    if (!this.maskBag.length) {
+      const flip = shuffle(BALANCED_MASKS.map((_, i) => i % 2 === 1), this.maskRng);
+      this.maskBag = shuffle(BALANCED_MASKS.map((seed, i) => ({ seed, mirror: flip[i] })), this.maskRng);
+    }
+    return this.maskBag.pop();
+  }
+  /** a repeated presentation gets a new mask */
+  record(outcome) {
+    const rec = super.record(outcome);
+    if (rec.requeued && this.maskRng) this.queue[this.queue.length - 1].mask = this.nextMask();
+    return rec;
   }
   /** per-trial on/off setting `name` (0 off, 1 on, 2 mixed): 0.1.69 (D78) `pulse` = the fixation mark pulses, 0.1.72 (D81)
    *  `predraw` = figure and mask prepared in memory. Mixed: per duration AND side one with + one without, in random order;
@@ -195,14 +214,14 @@ export class ItSession extends Session {
   add(frames, phase) {
     const s = this.psi.nObs ? this.psi.summary() : null;
     const dir = this.dir(frames);
-    this.queue.push({ itFrames: frames, dir, pulse: this.half('pulse', this.cfg.itPulse, frames, dir),
+    this.queue.push({ itFrames: frames, dir, mask: this.nextMask(), pulse: this.half('pulse', this.cfg.itPulse, frames, dir),
       predraw: this.half('predraw', this.cfg.itPredraw, frames, dir), index: this.nextIndex++, attempt: 1, added: true, phase,
       startPhase: 0, psiMean: s ? Math.exp(s.logAMean) : undefined, psiSd: s ? s.logASd : undefined });
     this.placed++;
   }
   /** equal-line trial at the duration the placement would choose now, so it looks like the trials around it */
   addEqual(kind) {
-    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, pulse: this.cfg.itPulse === 1, predraw: this.cfg.itPredraw !== 0, index: this.nextIndex++, attempt: 1, added: true,
+    this.queue.push({ itFrames: this.psi.next().x, dir: 0, equal: kind, mask: this.nextMask(), pulse: this.cfg.itPulse === 1, predraw: this.cfg.itPredraw !== 0, index: this.nextIndex++, attempt: 1, added: true,
       phase: `equal_${kind}`, startPhase: 0 });
     this.equalAdded++;
   }
@@ -237,6 +256,14 @@ export const ZIG_MM = 1.6;
 // 0.1.65 (D72) line-piece mask: piece length range (mm), margin around the patch for centres (mm), summed piece area per
 // unit area (0.8 gives about 55% black after overlaps, measured in tests/it.test.mjs)
 export const LINE_MIN = 5, LINE_MAX = 14, LINE_PAD = 6, LINE_DENSITY = 0.8;
+/** line pieces [{x, y, len, deg}] in mm for a seed; mirror = left and right exchanged */
+export function linePattern(g, seed, mirror = false) {
+  const rng = mulberry32(seed), W = g.nx * g.cellMm + 2 * LINE_PAD, H = g.ny * g.cellMm + 2 * LINE_PAD;
+  const x0 = -g.nx * g.cellMm / 2 - LINE_PAD, y0 = g.noiseTopMm - LINE_PAD;
+  const n = Math.round(LINE_DENSITY * W * H / (g.lineMm * (LINE_MIN + LINE_MAX) / 2));
+  const pcs = Array.from({ length: n }, () => ({ x: x0 + rng() * W, y: y0 + rng() * H, len: LINE_MIN + rng() * (LINE_MAX - LINE_MIN), deg: rng() * 180 }));
+  return mirror ? pcs.map(p => ({ ...p, x: -p.x, deg: (180 - p.deg) % 180 })) : pcs;
+}
 // 0.1.69 (D78) pulse of the fixation mark (itPulse 1 or 2): it grows smoothly to itPulseMm and back within PULSE_MS and is over
 // itPulseGapMs before the figure starts (0.1.70, D79), so the mark is still and has its normal size (6 mm) from then on and
 // for the whole figure. Clear of where the legs appear; same on both sides (no answer cue). Fixation time unchanged.
@@ -294,14 +321,14 @@ export class ItFigure extends Wheel {
    *  the start of the fixation. warm() then makes the browser finish that drawing (canvas drawing is only carried out
    *  when its result is used): it copies one white corner pixel of each onto the white corner of the screen, no visible
    *  change. target() and mask() then only copy the finished picture. */
-  prepare(dir, equal) {
+  prepare(dir, equal, mask) {
     this.fit(); this._ready = null;
     const real = this.ctx, off = this._off ??= ['fig', 'mask'].map(() => { const c = document.createElement('canvas'); return { c, ctx: c.getContext('2d', { alpha: false }) }; });
     try {
       off.forEach((o, i) => {
         if (o.c.width !== this.c.width || o.c.height !== this.c.height) { o.c.width = this.c.width; o.c.height = this.c.height; }
         this.ctx = o.ctx;
-        if (i === 0) this.target(dir, equal); else this.mask();
+        if (i === 0) this.target(dir, equal, mask); else this.mask();
       });
     } finally { this.ctx = real; }
     this._ready = { dir, equal, w: this.c.width, h: this.c.height };
@@ -320,9 +347,9 @@ export class ItFigure extends Wheel {
     this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.drawImage(this._off[i].c, 0, 0);
     return true;
   }
-  target(dir, equal) {
+  target(dir, equal, mask) {   // mask: { seed, mirror } of the line-piece mask that follows (itMask 5)
     if (this._ready && this._ready.dir === dir && this._ready.equal === equal && this._copy(0)) return;
-    this._noise = null; this._lines = null;   // a new noise / line pattern for the mask that follows this figure
+    this._noise = null; this._lines = null; this._maskSpec = mask;   // a new noise / line pattern for the mask that follows this figure
     const g = this.o.fig ?? IT_FIGURE, ctx = this._g(), w = g.lineMm;
     const eq = equal === 'long' ? g.longMm : g.shortMm;
     const len = equal ? { [-1]: eq, [1]: eq } : { [-1]: dir === 1 ? g.longMm : g.shortMm, [1]: dir === 1 ? g.shortMm : g.longMm };
@@ -339,7 +366,7 @@ export class ItFigure extends Wheel {
     if (this._ready && this._copy(1)) return;
     const g = this.o.fig ?? IT_FIGURE;
     if (g.mask === 1 || g.mask === 3) return this._noiseMask(g);
-    if (g.mask === 4) return this._lineMask(g);
+    if (g.mask === 4 || g.mask === 5) return this._lineMask(g);
     const ctx = this._g(), top = -1, bot = g.longMm + 2, h = (bot - top) / 6;
     ctx.lineWidth = g.maskMm; ctx.lineJoin = 'miter'; ctx.strokeStyle = '#000';
     for (const side of [-1, 1]) this._leg(ctx, g, side, () => {
@@ -367,11 +394,10 @@ export class ItFigure extends Wheel {
     const g = this.o.fig ?? IT_FIGURE;
     if (!this._lines) {
       this._lineN = (this._lineN ?? 0) + 1;
-      const rng = mulberry32(0x11ae + this._lineN), W = g.nx * g.cellMm + 2 * LINE_PAD, H = g.ny * g.cellMm + 2 * LINE_PAD;
-      const x0 = -g.nx * g.cellMm / 2 - LINE_PAD, y0 = g.noiseTopMm - LINE_PAD;
-      const n = Math.round(LINE_DENSITY * W * H / (g.lineMm * (LINE_MIN + LINE_MAX) / 2));
-      this._lines = Array.from({ length: n }, () => ({ x: x0 + rng() * W, y: y0 + rng() * H,
-        len: LINE_MIN + rng() * (LINE_MAX - LINE_MIN), deg: rng() * 180 }));
+      // itMask 5 (0.1.85, D96): pattern of the balanced list given with the trial; without one (demo, practice) the next of the list
+      const m = g.mask === 5 ? this._maskSpec ?? { seed: BALANCED_MASKS[(this._lineN - 1) % BALANCED_MASKS.length], mirror: false }
+        : { seed: 0x11ae + this._lineN, mirror: false };
+      this._lines = linePattern(g, m.seed, m.mirror);
     }
     return this._lines;
   }

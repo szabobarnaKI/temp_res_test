@@ -1,6 +1,8 @@
 # temp_res_test web app handoff
 **CURRENT (2027-01-01): live 0.1.84 (D95; Barna, card: "Put it live"; branch highlight-pause) = 0.1.83 + no highlight of the last
-answer after a break, pause screen repaired. Next free version 0.1.85, next free decision D96.**
+answer after a break, pause screen repaired.**
+**PREVIEW ONLY: 0.1.85 (D96; Barna, card: "Build it as a preview"; branch balanced-mask, preview/balanced-mask/) = 0.1.84 + line
+mask equally black on the left and right (itMask 5). Waits for Barna's try-out. Next free version 0.1.86, next free decision D97.**
 **Before it (2027-01-01): 0.1.83 (D94; Barna, card: "Put it live"; branch frame-rate-fix) = 0.1.81 + corrected frame duration
 (refresh rate, frames shown, ms). 0.1.82 / D93 = preview trace-marks (phone recording, not live). D91, D92 = decisions
 without an app change.**
@@ -142,6 +144,18 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D96 2027-01-01 (Barna: "the line mask is often asymmetrically distributed, and dense sides may modify the side perception
+  heavily ... would a more balancedly distributed line mask be more appropriate?"; 0.1.85, branch balanced-mask, from main 0.1.84,
+  PREVIEW): the exact masks of 21 pilot runs (1776 trials) were rebuilt. Answers are pulled to the side with more black at the leg
+  end (0.14 probit units per SD, p 0.005 corrected for 4 zones; up to 4 frames 77% correct with the denser end on the longer side,
+  60% on the shorter side). IT itself changes by about 2% at most in simulations, the run-to-run spread not at all. Private report: wwit-data
+  analysis/mask_balance/report.md. Also found: the mask seed was the mask's number, so every run showed the same masks in the
+  same order. New itMask 5 (default): same line pieces, only the 132 patterns of js/masks.js (tools/make_balanced_masks.mjs; about 1 in
+  2500 random patterns passes: left-right difference of the black share at the leg ends <= 0.08, whole leg 0.06, lower part 0.05, half 0.03 on the
+  tool's grid, leg ends neither bare nor solid, total black as before); shuffled per run, half mirrored, no pattern twice in a run,
+  seed and mirror in the CSV (it_mask_seed, it_mask_mirror). All 132 looked at once: no recognisable symbol. Checked with an
+  independent raster (tools/mask_balance_ref.py). Rejected: mirror-symmetric mask (strong shapes, may make the task easier; not
+  tested). ?itMask=4 = old mask. The list holds for the default figure only (itShortMm 25, tilt 12, 3 mm lines).
 - D95 2027-01-01 (Barna: "After each pause during the runs, the most recently chosen side stays highlighted, which is slightly
   disturbing."; 0.1.84, branch highlight-pause, from main 0.1.83): cause = the app itself (class `chosen`), not the phone: it
   was cleared only when the next trial started, so it came back for the 1 s (`breakReadyMs`) between a break and that trial. Now cleared

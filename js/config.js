@@ -1,6 +1,6 @@
 // Protocol defaults (design document section 5). Any value can be overridden for piloting
 // with URL query parameters, e.g. index.html?rampStart=480&denseA=20 ; overrides are written to the CSV.
-export const APP_VERSION = '0.1.84';
+export const APP_VERSION = '0.1.85';
 
 // 0.1.20 (Barna): "Upload to GitHub" button on the result screen -> proxy tools/upload-worker/worker.js.
 // url '' hides the button. key is NOT a secret (this code is public); it only keeps junk out.
@@ -73,7 +73,9 @@ export const DEFAULTS = Object.freeze({
   // 0.1.65 (D72, Barna 2026-12-25 "Find another mask" after the square left him at the 1-frame floor): 4 = random LINE
   // PIECES (pattern mask): bars of the figure's line width, random length and orientation, seeded per mask, clipped
   // to the patch rectangle; breaks up the figure's shape (the square only hid it) without a part that continues a leg.
-  itMask: 4,
+  // 0.1.85 (D96, Barna 2027-01-01: "would a more balancedly distributed line mask be more appropriate?"): 5 = the same line pieces,
+  // but only patterns about equally black on the left and right (js/masks.js), shuffled and half of them mirrored per run.
+  itMask: 5,
   // 0.1.72 (D81, Barna 2026-12-30: "Can it be drawn in memory first, before displaying the 2-arms object?"): 1 = figure and mask
   // are drawn on canvases in memory at the start of the fixation and only copied to the screen when they are due (same
   // pixels); 0 = drawn at the moment they are due (<= 0.1.71); 2 = half of the scored trials each way (check runs).
@@ -261,7 +263,7 @@ export function readConfig(search = (typeof location !== 'undefined' ? location.
     && Number.isInteger(cfg.itWarmFrames) && Number.isInteger(cfg.itMaxFrames) && cfg.itAlphaMin > 0
     && cfg.itAlphaMax > cfg.itAlphaMin && cfg.itAlphaN >= 2 && cfg.itFitAlphaN >= 2 && cfg.itBetaMin > 0
     && cfg.itBetaMax > cfg.itBetaMin && cfg.itBetaN >= 2 && cfg.itPsiLapse >= 0 && cfg.itPsiLapse < 0.5
-    && (cfg.itShape === 0 || cfg.itShape === 1) && (cfg.itFix === 0 || cfg.itFix === 1) && (cfg.itMask === 0 || cfg.itMask === 1 || cfg.itMask === 3 || cfg.itMask === 4) && cfg.itTiltDeg >= 0 && cfg.itTiltDeg <= 30 && cfg.itLineMm > 0 && cfg.itLineMm <= 6 && cfg.itShortMm > 0 && cfg.itShortMm < 30
+    && (cfg.itShape === 0 || cfg.itShape === 1) && (cfg.itFix === 0 || cfg.itFix === 1) && (cfg.itMask === 0 || cfg.itMask === 1 || cfg.itMask === 3 || cfg.itMask === 4 || cfg.itMask === 5) && cfg.itTiltDeg >= 0 && cfg.itTiltDeg <= 30 && cfg.itLineMm > 0 && cfg.itLineMm <= 6 && cfg.itShortMm > 0 && cfg.itShortMm < 30
     && cfg.itLapseMax >= 0 && cfg.itLapseMax < 0.5 && cfg.itLapseStep > 0 && cfg.itEasyEvery >= 0
     && (cfg.itSideBalance === 0 || cfg.itSideBalance === 1)
     && (cfg.itPulse === 0 || ((cfg.itPulse === 1 || cfg.itPulse === 2) && cfg.itFix === 1 && cfg.itPulseMm >= 6 && cfg.itPulseMm <= 12

@@ -255,6 +255,12 @@ available).
 
 ## 8. Backward mask
 
+**Preview 0.1.85 (D96, `itMask` = 5): balanced line pieces.** The same line pieces as below, but only patterns in which left and
+right are about equally black (leg ends, whole legs, lower part, whole half). The old patterns differed by up to 100 percentage
+points at the leg ends, and answers were pulled to the darker end. The 132 patterns are seeds in `js/masks.js`, made by
+`tools/make_balanced_masks.mjs` and checked by `tools/mask_balance_ref.py`; each run shuffles them and mirrors half. The pattern of
+each trial is in the CSV. Total black stays about 56%. The list holds for the default figure only.
+
 **Since 0.1.65 (D72, default `itMask` = 4): random line pieces (pattern mask).** Inside the same 36 x 37.5 mm
 rectangle: black bars of the figure's line width (3 mm), each 5-14 mm long (uniform), at a random angle (0-180 deg,
 uniform), centres uniform over the rectangle grown by 6 mm (so the edges are as dense as the middle), clipped to the
@@ -566,6 +572,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | `itPulse` | 0 | 1 = bull's-eye grows and shrinks before the figure; 2 = in half of the scored trials (preview option) |
 | `itPulseMm` / `itPulseGapMs` | 7 / 400 | largest size of the pulsing mark, mm; time from the end of the 500 ms pulse to the figure, ms |
 | `itEqual` | 0 | equal-line trials per kind (both long, both short), not scored; 0 = none (<= 0.1.67) |
+| `itMask` (preview 0.1.85) | 5 | 5 = balanced line pieces (D96); live default is still 4, next row |
 | `itMask` | 4 | backward mask: 4 = random line pieces (0.1.65); 3 = solid black rectangle (0.1.61); 1 = random check patch (0.1.59); 0 = two lightning bars (<= 0.1.58) |
 | `itFixation` | 1000 | fixation, ms |
 | `itMaskMs` | 500 | mask, ms |
@@ -632,6 +639,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.85 | 2027-01-01 | IT mask = line pieces equally black on the left and right (`itMask` 5, js/masks.js); preview | D96 |
 | 0.1.84 | 2027-01-01 | blue highlight of the last answer cleared before a break and after a pause (js/app.js clearChosen); pause screen repaired | D95 |
 | 0.1.83 | 2027-01-01 | frame duration of the display check = mean of the ordinary intervals instead of the median of rounded times (js/framestats.js framePeriod) | D94 |
 | 0.1.81 | 2026-12-31 | home-screen and browser-tab icon: the bird of the start screen with two paler copies behind it (css/app-icon.svg, PNG 180/192/512) | D90 |
