@@ -1,7 +1,7 @@
 # temp_res_test web app handoff
 **CURRENT (2027-01-01): live 0.1.83 (D94; Barna, card: "Put it live"; branch frame-rate-fix) = 0.1.81 + corrected frame duration
-(refresh rate, frames shown, ms). 0.1.82 / D93 = preview trace-marks (phone recording, not live). Next free version 0.1.84, next
-free decision D95 (D91, D92 = decisions without an app change).**
+(refresh rate, frames shown, ms). 0.1.82 / D93 = preview trace-marks (phone recording, not live). 0.1.84 / D95 = preview
+highlight-pause (not live). Next free version 0.1.85, next free decision D96 (D91, D92 = decisions without an app change).**
 **Before it (2026-12-31): 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
 icon.**
 **Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
@@ -140,6 +140,14 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D95 2027-01-01 (Barna: "After each pause during the runs, the most recently chosen side stays highlighted, which is slightly
+  disturbing."; 0.1.84, branch highlight-pause, from main 0.1.83): cause = the app itself (class `chosen`), not the phone: it
+  was cleared only when the next trial started, so it came back for the 1 s (`breakReadyMs`) between a break and that trial. Now cleared
+  before the break and when the test starts again. Unchanged: between ordinary trials the chosen side stays blue for the
+  500 ms blank and is cleared when the fixation starts, 1 s before the figure.
+  Found in the check: when the app was hidden during a trial (or its refresh rate was wrong), the pause screen never came; the
+  test froze and the run was lost. Cause: local `t` in runTrials hid the text function t() (since the translations, 0.1.30). Repaired in 0.1.84. Both checked in
+  desktop Chrome, old against new build; not yet on a phone.
 - D94 2027-01-01 (Barna: "Is there a chance that the frame counting process is buggy?"; card: "Fix it, show me before it goes
   live"; 0.1.83, branch frame-rate-fix, from main 0.1.81): the frame duration was the median of rounded browser times
   (iPhone 17 ms = 58.82 Hz in every run, S22 16.7 ms = 59.88 Hz). True rates: iPhone 60.00, S22 59.76 (its own display log
