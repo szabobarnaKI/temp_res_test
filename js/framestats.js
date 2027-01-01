@@ -6,6 +6,19 @@ export function median(a) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+/** 0.1.83 (D94): duration of one display frame (ms) = mean of the ordinary intervals (0.5 to 1.5 x the median), so a missed
+ *  frame does not count. Browsers round frame times (iPhone 1 ms, Chrome 0.1 ms): the median of 16, 17, 17 ms is 17 ms
+ *  = 58.8 Hz on a true 60 Hz screen; the mean averages the rounding out. */
+export function framePeriod(ts) {
+  const iv = [];
+  for (let i = 1; i < ts.length; i++) iv.push(ts[i] - ts[i - 1]);
+  const med = median(iv), ok = iv.filter(v => v > 0.5 * med && v < 1.5 * med);
+  return ok.length ? ok.reduce((s, v) => s + v, 0) / ok.length : NaN;
+}
+
+/** whole display frames (at least 1) in a time on screen of `ms`; `period` = duration of one frame (framePeriod) */
+export const framesShown = (ms, period) => Math.max(1, Math.round(ms / period));
+
 /** @param {number[]} ts frame timestamps (ms) @param {number} nominal display period (ms)
  *  @param {number} maxGapMs interval above which a display frame counts as missed */
 export function frameStats(ts, nominal, maxGapMs) {
