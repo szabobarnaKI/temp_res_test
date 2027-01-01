@@ -96,7 +96,7 @@ test('IT session (0.1.45): a trial with a dropped frame counts at the duration a
 test('IT noise mask (0.1.59, D66): covers both legs and the bar, new seeded pattern per figure, same within a mask', async () => {
   const { itFigureFrom, ItFigure } = await import('../js/it.js');
   const { cfg: c } = readConfig('?test=1&itMask=1');
-  assert.equal(readConfig('?test=1').cfg.itMask, 4);   // 0.1.65 default: line pieces (same outline as the patch)
+  assert.equal(readConfig('?test=1').cfg.itMask, 5);   // 0.1.85 default: balanced line pieces (same outline as the patch)
   for (const shape of [0, 1]) {
     const g = itFigureFrom({ ...c, itShape: shape });
     const x0 = -g.nx * g.cellMm / 2, x1 = -x0, y0 = g.noiseTopMm, y1 = y0 + g.ny * g.cellMm;
@@ -151,9 +151,8 @@ test('IT solid square mask (0.1.61, D68): one black rectangle over the whole fig
 
 test('IT line-piece mask (0.1.65, D72): about half black over the patch, reproducible, new per figure, same for both answers', async () => {
   const { ItFigure, itFigureFrom, LINE_MIN, LINE_MAX } = await import('../js/it.js');
-  const { cfg: c } = readConfig('?test=1');
-  assert.equal(c.itMask, 4);
-  assert.throws(() => readConfig('?test=1&itMask=5'));
+  const { cfg: c } = readConfig('?test=1&itMask=4');
+  assert.throws(() => readConfig('?test=1&itMask=6'));
   const g = itFigureFrom(c), w = g.lineMm, x0 = -g.nx * g.cellMm / 2, y0 = g.noiseTopMm, W = g.nx * g.cellMm, H = g.ny * g.cellMm;
   const black = (pcs, X, Y) => pcs.some(p => {   // point inside a piece (rectangle w x len turned by deg about its centre)
     const t = p.deg * Math.PI / 180, dx = X - p.x, dy = Y - p.y;
@@ -310,4 +309,46 @@ test('0.1.72 drawing in memory first (itPredraw): settings, balance, same trials
   const row = trialRows({ protocol: '{}', calibHz: 60 }, a.attempts, { units: 'itframes', it: 2 })[0];
   assert.equal(row.it_predraw, 1); assert.equal(row.it_mask_draw_ms, 0.5);
   for (const k of ['it_predraw', 'it_fig_draw_ms', 'it_mask_draw_ms']) assert.ok(TRIAL_COLS.includes(k));
+});
+
+test('IT balanced line mask (0.1.85, D96): left and right equally black, shuffled per run, half mirrored, logged, no answer cue', async () => {
+  const { ItFigure, itFigureFrom, linePattern } = await import('../js/it.js');
+  const { BALANCED_MASKS } = await import('../js/masks.js');
+  const { trialRows, TRIAL_COLS } = await import('../js/csv.js');
+  const { cfg: c } = readConfig('');
+  assert.equal(c.itMask, 5);
+  assert.ok(BALANCED_MASKS.length >= c.itWarmup + c.itTrials + 25 && new Set(BALANCED_MASKS).size === BALANCED_MASKS.length);
+  const g = itFigureFrom(c), a = g.tiltDeg * Math.PI / 180;
+  const black = (pcs, X, Y) => pcs.some(p => { const t = p.deg * Math.PI / 180, dx = X - p.x, dy = Y - p.y;
+    return Math.abs(dx * Math.cos(t) + dy * Math.sin(t)) <= g.lineMm / 2 && Math.abs(-dx * Math.sin(t) + dy * Math.cos(t)) <= p.len / 2; });
+  const end = (pcs, side) => { let b = 0, n = 0;   // where only the longer leg reaches
+    for (let u = -1.4; u < 1.5; u += 0.2) for (let v = g.shortMm + 0.1; v < g.longMm; v += 0.2) { n++;
+      b += black(pcs, side * (g.gapMm / 2 + u * Math.cos(a) + v * Math.sin(a)), -g.longMm / 2 - u * Math.sin(a) + v * Math.cos(a)); }
+    return b / n; };
+  for (const seed of BALANCED_MASKS) {
+    const p = linePattern(g, seed), L = end(p, -1), R = end(p, 1);
+    assert.ok(Math.abs(R - L) < 0.12 && (L + R) / 2 > 0.3 && (L + R) / 2 < 0.8, `mask ${seed}: ${L} ${R}`);
+    const q = linePattern(g, seed, true);
+    assert.ok(Math.abs(end(q, 1) - L) < 0.02 && Math.abs(end(q, -1) - R) < 0.02, 'mirror exchanges the sides');
+  }
+  const run = seed => { const s = new ItSession(c, mulberry32(seed), 60); let i = 0;
+    while (!s.done) { const bad = i++ === 5; s.record({ response: bad ? 'timeout' : 'cw', shownFrames: s.next().itFrames, frameOk: true, rtMs: 1, frames: {} }); }
+    return s.attempts; };
+  const r1 = run(1), r2 = run(2), id = r => r.map(t => `${t.mask.seed}${t.mask.mirror}`).join();
+  assert.equal(new Set(r1.map(t => t.mask.seed)).size, r1.length);   // no pattern twice, also not for the repeated trial
+  assert.equal(r1.length, c.itWarmup + c.itTrials + 1);
+  assert.notEqual(id(r1), id(r2)); assert.equal(id(r1), id(run(1)));
+  let same = 0, n = 0, mir = 0;   // mirroring tells nothing about the side
+  for (let k = 1; k <= 40; k++) for (const t of run(k)) { n++; mir += t.mask.mirror; same += t.mask.mirror === (t.dir === 1); }
+  assert.ok(Math.abs(mir / n - 0.5) < 0.04 && Math.abs(same / n - 0.5) < 0.04, `${mir / n} ${same / n}`);
+  // the trial's pattern is the one drawn, for either side
+  for (const dir of [1, -1]) {
+    const fig = Object.create(ItFigure.prototype), ctx = new Proxy({}, { get: () => () => {}, set: () => true });
+    Object.assign(fig, { o: { fig: g, background: '#fff' }, _g: () => ctx });
+    fig.target(dir, undefined, r1[3].mask); fig.mask();
+    assert.deepEqual(fig.linePieces(), linePattern(g, r1[3].mask.seed, r1[3].mask.mirror));
+  }
+  const row = trialRows({}, r1, { units: 'itframes' })[3];
+  assert.equal(row.it_mask_seed, r1[3].mask.seed); assert.equal(row.it_mask_mirror, +r1[3].mask.mirror);
+  for (const k of ['it_mask_seed', 'it_mask_mirror']) assert.ok(TRIAL_COLS.includes(k));
 });
