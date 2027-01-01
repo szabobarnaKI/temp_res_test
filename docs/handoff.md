@@ -145,6 +145,10 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
   &itEasyEvery=1&itWarmup=2&itTrials=28&itEqual=0&breaks=0&itShortMm=5 , ID CHECK, 30 trials of 1 frame. READING (fixed before
   the run): 30/30 shown for 1 frame excludes more than about 10% missing figures (one-sided 95%). The recording shows that a
   frame was presented and when, not what was in it or how fast the pixels change.
+  RESULT (2027-01-01, S22, 30 figures of 1 frame): none missing (one-sided 95% limit 10%); 29 on screen for 1 frame, 1 for 2
+  frames because the mask reached the display one refresh late. The app's frame log cannot see such a delay (it said 1).
+  Limits: Chrome's own record was readable for figures 1-5 only, the rest rests on the phone's display log plus 1 dropped frame in
+  697 readable ones; the recording itself may have slowed the phone. Details: wwit-data analysis/screen_recording/README.md.
 - D92 2026-12-31 (Barna: "Note in the journal that the original wagon wheel test was abandoned as it was possible to hit the technical
   limits of the current phone technology with 60Hz refresh rate, but may be taken into consideration again if technology and
   hardware standards improve."; no app change): docs/study_questions.md rewritten for inspection time, same question
