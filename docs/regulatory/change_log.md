@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.87 | 2027-01-01 | D98 | the note that wrong answers are expected (D88) ends with the request to do one's best with every answer | possible (instruction: may change effort; trials, timing and scoring unchanged) |
 | 0.1.86 | 2027-01-01 | D97 | app hidden during a run (phone call, other app, screen lock) = the run starts again from the beginning (was: went on with the remaining trials); `restartedAfter` in the protocol JSON | only for interrupted runs (no distraction inside a run, but more trials seen before it); uninterrupted runs unchanged |
 | 0.1.85 | 2027-01-01 | D96 | IT mask `itMask` 5: same random line pieces, only patterns equally black on the left and right, shuffled per run, half mirrored; new columns it_mask_seed, it_mask_mirror | yes: single answers are no longer pulled to a denser leg end. Expected change of IT about 2% or less (simulation), not yet measured. Not pooled with 0.1.65-0.1.84 without a bridging check |
 | 0.1.84 | 2027-01-01 | D95 | the answer button chosen last is no longer blue during the 1 s after a break (or when the test starts again after a pause) | no expected difference (trials, timing and scoring unchanged; a possible pull towards the last side in the first trial after each of the 2 breaks is removed). Also: the pause screen appears again when the app is hidden during a trial or the refresh rate is wrong (since 0.1.30 the test froze there and the run was lost) |

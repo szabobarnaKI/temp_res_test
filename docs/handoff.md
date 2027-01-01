@@ -1,4 +1,6 @@
 # temp_res_test web app handoff
+**BUILT, NOT LIVE (2027-01-01): 0.1.87 (D98; branch do-your-best; thread "Tell testers mistakes are expected") = 0.1.86 + the note
+on expected wrong answers asks testers to do their best. Next free after it 0.1.88, D99.**
 **CURRENT (2027-01-01): live 0.1.86 (D97; Barna, card: "Put it live"; branch restart-after-call) = 0.1.85 + the run starts again from the
 beginning when the app was hidden (phone call). Next free version 0.1.87, next free decision D98.**
 **Before it (2027-01-01): 0.1.85 (D96; Barna, card: "Put it live"; branch balanced-mask) = 0.1.84 + line mask equally black on
@@ -146,6 +148,8 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D98 2027-01-01 (Barna: "In the instructions, at the end of the text on errors being expected, add that the user is still asked to
+  do his/her best with the answers."; 0.1.87): one sentence added to limitsNote in the five languages; nothing else changed.
 - D97 2027-01-01 (Barna: "If the run is paused due to a call, restart it instead of continue, as a phone call may be a significant
   distraction."; 0.1.86, branch restart-after-call, from main 0.1.85): a web page cannot see why it was hidden, so ANY hiding of the
   page (call, other app, screen lock) during a trial, the blank after it or a planned break gives the run up; the pause screen says so and

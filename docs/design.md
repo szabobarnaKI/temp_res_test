@@ -142,7 +142,7 @@ should fix them (for example, phone held at a comfortable reading distance, abou
 3. **Instructions** (one screen, no scrolling): look at the mark in the middle; a figure with two lines flashes
    very briefly and is then covered by a pattern; tap the left half of the screen if the left line was longer, the
    right half if the right line was longer; take your time; if unsure, guess. A framed note says that the app deliberately tests the limits of the human eye
-   and brain and that wrong answers are expected (0.1.79, D88; IT and TOJ, not the wagon wheel). The screen states the number of trials
+   and brain and that wrong answers are expected, and asks to do one's best all the same (0.1.79, D88; 0.1.87, D98; IT and TOJ, not the wagon wheel). The screen states the number of trials
    and the approximate duration. Two buttons: **Start** (test at once) and **Practice first** (Section 13).
 4. **Test**: 80 trials (Section 11). A neutral grey progress bar at the top edge is visible during the whole test
    (0.1.64, D71; 0.1.62-0.1.63: only between trials; before: a trial number). Its length changes only at the start of
@@ -641,6 +641,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.87 | 2027-01-01 | the note on expected wrong answers ends with the request to do one's best with every answer | D98 |
 | 0.1.86 | 2027-01-01 | app hidden during a run = the run starts again from the beginning (js/app.js stopRun); `restartedAfter` in the protocol JSON | D97 |
 | 0.1.85 | 2027-01-01 | IT mask = line pieces equally black on the left and right (`itMask` 5, js/masks.js) | D96 |
 | 0.1.84 | 2027-01-01 | blue highlight of the last answer cleared before a break and after a pause (js/app.js clearChosen); pause screen repaired | D95 |

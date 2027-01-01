@@ -50,4 +50,6 @@ test('0.1.79 instructions: wrong answers are expected, in every language, hidden
   assert.match(instr, /<p id="limits-note" data-i18n="limitsNote" hidden>/);
   assert.match(app, /\$\('limits-note'\)\.hidden = !BRIEF;/);
   assert.equal(new Set(LANGS.map(l => STRINGS[l].limitsNote)).size, LANGS.length);   // translated, not copied
+  const best = { en: /do your best/, sv: /så gott du kan/, nb: /så godt du kan/, da: /så godt du kan/, hu: /legjobb tudása/ };
+  for (const l of LANGS) assert.match(STRINGS[l].limitsNote, best[l]);   // 0.1.87 (D98): still asked to do their best
 });

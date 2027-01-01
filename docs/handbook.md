@@ -201,6 +201,7 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 State on 2027-01-01 (details and dates: top of [handoff.md](handoff.md)):
 
+- **Built, waiting for the PI (branch do-your-best): 0.1.87** (D98): the note on expected wrong answers ends with the request to do one's best with every answer. Trials, timing and scoring unchanged.
 - **Live (`main` = `web-app`): 0.1.86** (D97) = 0.1.85, but a run starts again from the beginning when the app was hidden (phone call).
 - **Before it: 0.1.85** (D96) = 0.1.84 with the line mask equally black on the left and right (`itMask` 5), because answers were pulled to the side with more black at the leg end; new order of masks in every run (before, every run showed the same masks in the same order); mask logged per trial.
 - Before it **0.1.84** (D95) = 0.1.83, but after a break or a pause the last chosen side is no longer blue while the person waits for the next trial; the pause screen works again when the app is hidden during a trial (the run froze before); trials, timing and scoring unchanged.
