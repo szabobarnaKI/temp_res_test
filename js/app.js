@@ -244,21 +244,28 @@ $('btn-check-ok').onclick = () => {
     $('instr-n').textContent = BRIEF ? t('itInstrN', { n: B.n, min: Math.round(B.n * 3.5 / 60) })
       + (cfg.breaks ? ` ${t('breaksN', { b: cfg.breaks })}` : '') : t('instrN');
     show('scr-instr');
-  } else { show('scr-test'); runTrials(); }
+  } else if (afterCheck === 'restart') startSession();   // 0.1.86 (D97): new trials from the beginning
+  else { show('scr-test'); runTrials(); }
 };
 
 // ---------- session ----------
 // 0.1.46 (Barna): slow practice (runPractice). 0.1.47 (Barna: "Move the practice run to a separate button, so that the
 // user can decide whether to practice or to start the test at once"): Start = test at once; "Practice first" = practice.
-$('btn-go').onclick = () => startSession();
+$('btn-go').onclick = () => newRun();
 $('btn-practice').hidden = !(BRIEF && B.practice > 0);
 $('btn-practice').onclick = async () => { practiceRounds = []; if (await runDemo()) runPractice(); };
 $('btn-practice-again').onclick = () => runPractice();
 $('btn-demo-again').hidden = !(cfg.demo > 0);
 $('btn-demo-again').onclick = async () => { if (await runDemo(false)) show('scr-practice'); };
 $('btn-demo-skip').onclick = () => { demoSkip = true; };
-$('btn-practice-go').onclick = () => startSession();
+$('btn-practice-go').onclick = () => newRun();
 
+/** a run asked for on the instructions or practice screen: no restarts yet, and it takes the practice done just before */
+function newRun() {
+  state.restarts = []; state.practice = practiceRounds.join(' ');
+  practiceRounds = [];   // a later run on this page counts only its own practice
+  startSession();
+}
 function startSession() {
   const seed = cfg.seed || (crypto.getRandomValues(new Uint32Array(1))[0] || 1);
   const rng = mulberry32(seed);
@@ -276,13 +283,14 @@ function startSession() {
       ...(TOJ ? { tojFigure: TOJ_FIGURE } : IT ? { itFigure: IT_FIGURE } : { diameterMm: WHEEL_DEFAULTS.diameterMm }),
       pxPerMm: Math.round(state.pxPerMm * 1e4) / 1e4, scaleMethod: state.scale.method,
       scaleModel: state.scale.model, scaleAccuracy: state.scale.accuracy, lang: LANG,
-      ...(BRIEF && practiceRounds.length ? { practice: practiceRounds.join(' ') } : {}) }),
+      ...(BRIEF && state.practice ? { practice: state.practice } : {}),
+      // 0.1.86 (D97): trials shown in each earlier start of this run that was given up because the app was hidden
+      ...(state.restarts.length ? { restartedAfter: state.restarts.join(' ') } : {}) }),
     seed, calibHz: state.calib.hz, screenW: screen.width, screenH: screen.height,
     dpr: window.devicePixelRatio, userAgent: navigator.userAgent,
     osVersion: state.versions?.os, browserVersion: state.versions?.browser,
   };
-  state.breaksTaken = 0; state.breakMs = undefined;
-  practiceRounds = [];   // a later run on this page counts only its own practice
+  state.breaksTaken = 0;
   show('scr-test'); runTrials();
 }
 
@@ -537,7 +545,8 @@ for (const [id, resp] of [['btn-ccw', 'ccw'], ['btn-cw', 'cw']]) {
     }
   });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && running) state.aborted = true; });
+let onHide = null;   // ends a planned break at once when the app is hidden (D97)
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) { state.aborted = true; onHide?.(); } });
 window.addEventListener('resize', () => { wheel?.resize(); layoutChanged = true; if (!$('scr-test').hidden) drawArrows(); });
 
 /** draws the fixation phase, `e` ms after its onset; 0.1.69 (D78): `pulse` = the mark pulses just before the figure */
@@ -620,7 +629,8 @@ async function takeBreak(i) {
   setBar('break-bar', progressShare(state.session.attempts, state.session.total));
   clearChosen();
   show('scr-break');
-  await tapOn('btn-break-go');
+  await Promise.race([tapOn('btn-break-go'), new Promise(r => { onHide = r; })]);
+  onHide = null;
   return performance.now() - t0;
 }
 
@@ -690,31 +700,35 @@ async function runTrials() {
     if (due) {
       breakMs = await takeBreak(due);
       state.breaksTaken = due;
-      if (state.aborted) {   // the app was hidden during the break: check the display again, as after a pause
-        state.breakMs = breakMs; running = false; barOn = false;
-        requestFullscreenAndWakeLock(); runCheck('test'); return;
-      }
+      if (state.aborted) { stopRun(true); return; }   // the app was hidden during the break
       show('scr-test'); drawArrows(); setButtons(false);
       await wait(cfg.breakReadyMs, () => wheel.clear(true));   // time to look back at the centre
     }
-    if (state.breakMs !== undefined) { breakMs = state.breakMs; state.breakMs = undefined; }
     const trial = s.next();   // not `t`: that hid the text function t() and the pause screen failed (0.1.30-0.1.83, D95)
     // counts every wheel shown, so it moves on every trial (0.1.17: no total, the interval protocol decides the
     // length as it goes)
     if (!barOn) $('progress').textContent = `${s.attempts.length + 1}`;
     const { rec, rateOk } = await runOne(trial);
     if (breakMs !== undefined) { rec.breakBeforeMs = Math.round(breakMs); breakMs = undefined; }
-    if (rec.reason === 'aborted' || !rateOk) {
-      running = false; barOn = false;
-      $('pause-msg').textContent = rec.reason === 'aborted'
-        ? t('pauseHidden') : t('pauseRate', { hz: cfg.targetHz });
-      show('scr-pause'); return;
-    }
+    // hidden during the trial or in the blank after it; after the last answer nothing is left to disturb
+    const hidden = rec.reason === 'aborted' || (state.aborted && !s.done);
+    if (hidden || !rateOk) { stopRun(hidden); return; }
   }
   running = false; barOn = false;
   finish();
 }
-$('btn-resume').onclick = () => { requestFullscreenAndWakeLock(); runCheck('test'); };
+/** 0.1.86 (D97, Barna 2027-01-01: "If the run is paused due to a call, restart it instead of continue"): a web page cannot see
+ *  why it was hidden (call, other app, screen lock), so every hiding gives the run up and the next one starts from the beginning.
+ *  A wrong refresh rate still pauses the run and goes on with the remaining trials. */
+let restartNext = false;
+function stopRun(hidden) {
+  running = false; barOn = false; restartNext = hidden;
+  if (hidden) state.restarts.push(state.session.attempts.length);
+  $('pause-msg').textContent = hidden ? t('pauseHidden') : t('pauseRate', { hz: cfg.targetHz });
+  $('btn-resume').textContent = t(hidden ? 'restart' : 'resume');
+  show('scr-pause');
+}
+$('btn-resume').onclick = () => { requestFullscreenAndWakeLock(); runCheck(restartNext ? 'restart' : 'test'); };
 
 // ---------- results ----------
 function finish() {

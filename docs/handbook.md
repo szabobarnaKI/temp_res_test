@@ -4,7 +4,7 @@
 of it. Read this file first; it explains what the app is for, how it works, why it looks the way it does, where it
 stands, and what has to happen next. For details it links to the existing documents instead of repeating them.
 
-**Keep it current.** This handbook describes app version **0.1.85** (live since 2027-01-01). Every change to the app
+**Keep it current.** This handbook describes app version **0.1.86** (live since 2027-01-01). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
 Repository: `szabobarnaKI/temp_res_test` (public; until 2026-12-29 `wwit`, from "Wagon Wheel Illusion Test"; file names and
@@ -132,7 +132,9 @@ easy-trial wording to the frozen release you use).
 - **Languages.** English, Swedish, Norwegian (Bokmål), Danish, Hungarian (`js/i18n.js`), flag picker, `?lang=xx`.
 - **Pacing (0.1.62; live since 0.1.67).** Neutral progress bar, planned breaks and a thank-you screen (`js/pacing.js`). CSV:
   `break_before_ms`. A schedule of 3 runs on 3 days was tried in 0.1.62 and removed in 0.1.63 (PI: disturbing, D70).
-- **Pause and resume.** Leaving the app or a refresh-rate change pauses the run; interrupted trials are repeated.
+- **Interruptions.** Leaving the app during a run (phone call, other app, screen lock) gives the run up and it starts again from the
+  beginning; `restartedAfter` in the protocol JSON records it (0.1.86, D97; before: it went on). A refresh-rate change pauses the run, which
+  then goes on; the interrupted trial is repeated.
 - **Not yet live:** QR session codes (0.1.56, branch `qr-session`: a QR code carries study, participant ID, settings
   and upload target name; generator page `qr.html`). Preview: https://szabobarnaki.github.io/temp_res_test/preview/qr-session/
 
@@ -199,8 +201,9 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 State on 2027-01-01 (details and dates: top of [handoff.md](handoff.md)):
 
-- **Live (`main` = `web-app`): 0.1.85** (D96) = 0.1.84 with the line mask equally black on the left and right (`itMask` 5), because answers were pulled to the side with more black at the leg end; new order of masks in every run (before, every run showed the same masks in the same order); mask logged per trial.
-- **Before it: 0.1.84** (D95) = 0.1.83, but after a break or a pause the last chosen side is no longer blue while the person waits for the next trial; the pause screen works again when the app is hidden during a trial (the run froze before); trials, timing and scoring unchanged.
+- **Live (`main` = `web-app`): 0.1.86** (D97) = 0.1.85, but a run starts again from the beginning when the app was hidden (phone call).
+- **Before it: 0.1.85** (D96) = 0.1.84 with the line mask equally black on the left and right (`itMask` 5), because answers were pulled to the side with more black at the leg end; new order of masks in every run (before, every run showed the same masks in the same order); mask logged per trial.
+- Before it **0.1.84** (D95) = 0.1.83, but after a break or a pause the last chosen side is no longer blue while the person waits for the next trial; the pause screen works again when the app is hidden during a trial (the run froze before); trials, timing and scoring unchanged.
 - **Before it: 0.1.83** (D94) = 0.1.81 + corrected frame duration: mean of the ordinary intervals instead of the median of rounded browser times. iPhones now show 60.00 Hz (was 58.82) and no longer log 24 frames as 23; ms values 2% lower on iPhone, 0.2% higher on the S22; results in frames unchanged.
 - **Preview only: 0.1.82** (D93, branch trace-marks): `?traceMarks=1` labels the figures for a phone recording that shows which ones reached the screen; measurement unchanged.
 - Before it **0.1.81** (D90): icon for the home-screen shortcut (css/app-icon.svg, no web app manifest). Measurement unchanged. Before it **0.1.80** (D89): the P(correct) axis of the result plot starts at 0.5 and goes lower only when a point lies below it (`js/plotaxis.js`). Measurement unchanged. Before it **0.1.79** (D88): the IT and TOJ instructions say that the app deliberately tests the limits of the human eye and brain and that wrong answers are expected; trials, timing and scoring unchanged. Before it **0.1.78** (D87): the result plot in portrait takes the height left on the page, up to a square, and its P(correct) axis starts at 0.4. Measurement unchanged. Before it **0.1.77** (D86): the ring of the display check and the result plot keep their shape when the phone is turned. Measurement unchanged. Before it **0.1.76** (D85): the start screen fits in portrait; participant and change button are one field. Measurement unchanged. Before it **0.1.75** (D84): still picture on the start screen, one bird at five successive moments (css/start-bird.svg). Measurement unchanged. Before it **0.1.74** (D83): new look of the start, display-check, thank-you and result screens; test, instructions, breaks and scoring unchanged. The check shows a ring that fills once (`js/checkring.js`) instead of the turning wheel. Measurement unchanged. Before it **0.1.73** (figure and mask drawn in memory first, D81-D82; same trials and pixels as 0.1.71). Before it **0.1.71** (0.1.67 + spaces in IDs become underscores, D80; measurement unchanged, runs can be pooled with 0.1.67). Before it **0.1.67** (IT mask = random line pieces, progress bar, 2 breaks, thank-you screen; D69-D72, D74; not pooled with earlier versions). Before it **0.1.66** (0.1.61 + OS and browser version in the CSV, D73). Before it **0.1.61** (IT mask = solid black rectangle, D68; replaced in 0.1.67). Before it **0.1.59** (IT noise mask instead of the lightning bars, D66; IT values from 0.1.59 on are not pooled with earlier runs without a bridging check). Before it **0.1.58** (IT long side balanced at every duration, D65) and **0.1.57.** IT default with 6 easy trials (0.1.54, D61), hand demo before practice
