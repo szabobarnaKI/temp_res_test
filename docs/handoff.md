@@ -1,6 +1,8 @@
 # temp_res_test web app handoff
+**PREVIEW ONLY: 0.1.86 (D97, branch restart-after-call, preview/restart-after-call/): a run starts again when the app was hidden (phone call).
+Next free version 0.1.87, next free decision D98.**
 **CURRENT (2027-01-01): live 0.1.85 (D96; Barna, card: "Put it live"; branch balanced-mask) = 0.1.84 + line mask equally black on
-the left and right (itMask 5). Next free version 0.1.86, next free decision D97.**
+the left and right (itMask 5).**
 **Before it (2027-01-01): 0.1.84 (D95; Barna, card: "Put it live"; branch highlight-pause) = 0.1.83 + no highlight of the last
 answer after a break, pause screen repaired.**
 **Before it (2027-01-01): 0.1.83 (D94; Barna, card: "Put it live"; branch frame-rate-fix) = 0.1.81 + corrected frame duration
