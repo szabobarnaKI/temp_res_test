@@ -6,6 +6,7 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | --- | --- | --- |
 | REQ-T1 | Each trial records frame timestamps; dropped frames and 60 Hz gaps are counted | core: frame stats; frameStats maxGapFrame |
 | REQ-T2 | Brief-target trials are scored at the duration actually shown | it: "a trial with a dropped frame counts at the duration actually shown" |
+| REQ-T4 | The frame duration is measured without bias from rounded browser times and ignores missed frames; every duration up to 60 frames is counted right with whole-millisecond times | core: "framePeriod", "framesShown" |
 | REQ-T3 | Runs with < 90% frame-exact trials or median refresh outside 55-65 Hz are marked invalid | qc: frame timing; incomplete/refresh |
 | REQ-Q1 | Every run gets a QC verdict and flag codes from fixed limits (qc_limits.md) | qc: all tests |
 | REQ-Q2 | Interrupted / timed-out trials are repeated and not counted | it: invalid trials shown again; toj: invalid shown again |

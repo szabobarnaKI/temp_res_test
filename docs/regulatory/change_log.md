@@ -5,6 +5,7 @@ Full reasons: docs/handoff.md decisions (D numbers).
 
 | Version | Date | D | Change | Meas. |
 | --- | --- | --- | --- | --- |
+| 0.1.83 | 2027-01-01 | D94 | frame duration of the display check = mean of the ordinary intervals (was the median of rounded browser times, always 17 ms on iPhone, 16.7 ms on the S22); used for `calib_hz`, frames shown and all ms values | yes, small: ms on iPhone 2.0% lower (earlier values x 0.980), S22 0.2% higher (x 1.002); IT in frames unchanged (31 pilot iPhone runs refitted: 30 under 0.01%, one 0.44%). Earlier runs may be pooled in frames; convert ms first |
 | 0.1.81 | 2026-12-31 | D90 | icon for the home-screen shortcut and the browser tab | no (page header only; no screen, trial or timing code changed) |
 | 0.1.80 | 2026-12-31 | D89 | result plot: P(correct) axis starts at 0.5 and goes lower only to include a lower point; points under 0.4 are now drawn at their true value (were drawn at 0.4) | no (picture only; score and CSV unchanged) |
 | 0.1.79 | 2026-12-31 | D88 | instructions (IT and TOJ): note that the app deliberately tests the limits of the human eye and brain and that wrong answers are expected | possible (instruction: may change effort or guessing; trials, timing and scoring unchanged) |

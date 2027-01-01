@@ -3,7 +3,7 @@ import { accAxis } from './plotaxis.js';
 import { APP_VERSION, UPLOAD, STIMULI, readConfig } from './config.js';
 import { buildPayload, postRun, runBase, getDeviceId } from './upload.js';
 import { mulberry32, IntervalSession, BayesSession } from './trials.js';
-import { frameStats, missedInARow } from './framestats.js';
+import { framePeriod, frameStats, framesShown, missedInARow } from './framestats.js';
 import { firthLogit } from './firth.js';
 import { parseQrPayload, cleanId } from './qrpayload.js';
 import { toCsv, trialRows, frameRows, TRIAL_COLS, FRAME_COLS } from './csv.js';
@@ -213,8 +213,8 @@ async function measureRate(wheel, ms = CHECK_MS, warm = CHECK_WARM) {
     if (t - t0 >= warm) ts.push(t);
     if (t - t0 >= warm + ms) break;
   }
-  const first = frameStats(ts, 0, cfg.maxGapMs);
-  return frameStats(ts, first.medianMs, cfg.maxGapMs);
+  const periodMs = framePeriod(ts);   // 0.1.83 (D94): was the median interval, biased by the rounding of browser times
+  return { ...frameStats(ts, periodMs, cfg.maxGapMs), periodMs };
 }
 
 let afterCheck = 'instr';
@@ -225,8 +225,8 @@ async function runCheck(next) {
   // 0.1.74 (D83): a ring that fills once instead of the turning wheel; the measurement itself is unchanged
   const w = new CheckRing($('check-canvas'), (CHECK_MS + CHECK_WARM) * CHECK_DEG_PER_MS);
   const s = await measureRate(w);
-  const hz = s.medianHz;
-  state.calib = { hz, nominalMs: s.medianMs, meanHz: s.meanHz, gaps: s.gaps, dropped: s.dropped };
+  const hz = 1000 / s.periodMs;
+  state.calib = { hz, nominalMs: s.periodMs, meanHz: s.meanHz, gaps: s.gaps, dropped: s.dropped };
   const okRate = hz >= cfg.minHz && hz <= cfg.maxHz;
   w.done(okRate);
   // 0.1.74 (D83): the answer first and large, the measured numbers small below it
@@ -588,7 +588,7 @@ async function runOneIt(t) {
   // trial (answer impossible before the mask, interruption) or a wrong refresh rate does.
   const complete = ts.length === N + 2;
   const shownMs = complete ? ts[N + 1] - ts[1] : NaN;
-  const shownFrames = complete ? Math.max(1, Math.round(shownMs / state.calib.nominalMs)) : undefined;
+  const shownFrames = complete ? framesShown(shownMs, state.calib.nominalMs) : undefined;
   const frameOk = rateOk && complete;
   const rec = state.session.record({
     response: resp, rtMs: (resp === 'cw' || resp === 'ccw') ? respAt - maskAt : null,

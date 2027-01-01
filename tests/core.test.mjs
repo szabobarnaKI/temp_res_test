@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSchedule, Session, IntervalSession, BayesSession, mulberry32, speedLevels } from '../js/trials.js';
-import { frameStats } from '../js/framestats.js';
+import { framePeriod, frameStats, framesShown } from '../js/framestats.js';
 import { parseQrPayload, cleanId } from '../js/qrpayload.js';
 import { toCsv, trialRows, TRIAL_COLS } from '../js/csv.js';
 import { DEFAULTS, readConfig } from '../js/config.js';
@@ -233,4 +233,22 @@ test('0.1.32 leak check: probe wheels at exactly half the period, balanced, fram
   assert.equal(s.attempts.filter(a => a.phase === 'probe').length, 0);
   assert.throws(() => readConfig('?contrast=0')); assert.throws(() => readConfig('?contrast=1.5'));
   assert.equal(readConfig('?contrast=0.1').cfg.contrast, 0.1);
+});
+
+test('framePeriod: true frame duration from rounded browser times, missed frames ignored (D94)', () => {
+  const run = (hz, step, phase) => Array.from({ length: 151 }, (_, i) => Math.round((phase + i * 1000 / hz) / step) * step);
+  for (const phase of [0, 0.3, 7.77]) {
+    assert.ok(Math.abs(1000 / framePeriod(run(60, 1, phase)) - 60) < 0.05);        // iPhone: whole ms (median gives 58.82)
+    assert.ok(Math.abs(1000 / framePeriod(run(59.76, 0.1, phase)) - 59.76) < 0.01); // S22: 0.1 ms (median gives 59.88)
+  }
+  const gap = run(60, 1, 0).filter((_, i) => i !== 40 && i !== 90);                // two missed frames
+  assert.ok(Math.abs(1000 / framePeriod(gap) - 60) < 0.05);
+  assert.ok(Number.isNaN(framePeriod([5])));
+});
+
+test('framesShown: every duration up to 60 frames is counted right with whole-ms times (D94)', () => {
+  const period = framePeriod(Array.from({ length: 151 }, (_, i) => Math.round(i * 1000 / 60)));
+  for (let n = 1; n <= 60; n++) for (const jitter of [-1, 0, 1]) assert.equal(framesShown(Math.round(n * 1000 / 60) + jitter, period), n);
+  assert.equal(framesShown(399, period), 24);   // logged as 23 up to 0.1.82 (399 / 17)
+  assert.equal(framesShown(3, period), 1);
 });

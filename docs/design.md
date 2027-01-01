@@ -111,10 +111,13 @@ button (Section 16).
 **Refresh rate: 60 Hz, checked before every run.** Stimulus durations are counted in display frames, so the refresh
 rate must be known and stable. Before the instructions (and again after any pause) the app draws an animation for
 3 s and measures the interval between `requestAnimationFrame` callbacks (first 0.5 s discarded as warm-up). The run is
-allowed only if the median rate is **55-65 Hz** (`minHz`, `maxHz`). Phones running at 90 or 120 Hz are refused with a
+allowed only if the rate is **55-65 Hz** (`minHz`, `maxHz`). Phones running at 90 or 120 Hz are refused with a
 hint to change the display setting (Samsung: "Motion smoothness > Standard"). Reason: at 120 Hz the S22 dropped to
-60 Hz a few seconds after each touch, which would silently halve or double durations (D33, D34). The measured median
-frame duration of this check (`calib_hz`, about 16.7 ms) is the unit used to convert frames to milliseconds.
+60 Hz a few seconds after each touch, which would silently halve or double durations (D33, D34). The frame duration
+of this check (stored as a rate, `calib_hz`) is the unit used to count frames and to convert them to milliseconds. Since
+0.1.83 it is the mean of the intervals between 0.5 and 1.5 times the median, so missed frames do not count (D94). Before,
+it was the median; browsers round frame times (iPhone to 1 ms, Chrome to 0.1 ms), so every iPhone run showed 58.82 Hz
+(true 60.00) and every S22 run 59.88 Hz (true 59.76).
 
 **Physical size without calibration.** All stimulus sizes are specified in millimetres. The scale (pixels per mm)
 comes from the device, not from a calibration step: an iPhone table keyed by CSS screen size and pixel ratio
@@ -325,7 +328,7 @@ the mask is redrawn every frame for 500 ms. A frame drawn in callback *k* reache
 the figure is visible from about the time of callback 1 to the time of callback N+1.
 
 **Duration actually shown (since 0.1.45).** The app records the timestamp of every callback during the target. The
-duration used for the trial is the time from callback 1 to callback N+1, converted to whole frames with the median
+duration used for the trial is the time from callback 1 to callback N+1, converted to whole frames with the
 frame duration from the display check (`it_frames_shown`, at least 1; milliseconds in `it_shown_ms`). If the
 browser drops a frame, the figure stays on screen one frame longer than planned; the trial is then **scored at the
 duration actually shown**, not discarded (D51, PI's decision: "use the duration actually shown rather than dropping
@@ -628,6 +631,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.83 | 2027-01-01 | frame duration of the display check = mean of the ordinary intervals instead of the median of rounded times (js/framestats.js framePeriod) | D94 |
 | 0.1.81 | 2026-12-31 | home-screen and browser-tab icon: the bird of the start screen with two paler copies behind it (css/app-icon.svg, PNG 180/192/512) | D90 |
 | 0.1.80 | 2026-12-31 | P(correct) axis of the result plot starts at 0.5, lower only when a point lies below it (js/plotaxis.js) | D89 |
 | 0.1.79 | 2026-12-31 | instructions say that the test explores the limits of eye and brain and that wrong answers are expected (IT, TOJ) | D88 |

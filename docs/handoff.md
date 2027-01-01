@@ -1,7 +1,9 @@
 # temp_res_test web app handoff
-**CURRENT (2026-12-31): live 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
-icon. 0.1.82 / D93 = preview trace-marks (phone recording, not live). 0.1.83 / D94 = preview frame-rate-fix (corrected frame duration, from 0.1.81; waiting for
-Barna's go-ahead). Next free version 0.1.84, next free decision D95 (D91, D92 = decisions without an app change).**
+**CURRENT (2027-01-01): live 0.1.83 (D94; Barna, card: "Put it live"; branch frame-rate-fix) = 0.1.81 + corrected frame duration
+(refresh rate, frames shown, ms). 0.1.82 / D93 = preview trace-marks (phone recording, not live). Next free version 0.1.84, next
+free decision D95 (D91, D92 = decisions without an app change).**
+**Before it (2026-12-31): 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
+icon.**
 **Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
 lower only for lower points.**
 **Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
