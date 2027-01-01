@@ -1,6 +1,7 @@
 # temp_res_test web app handoff
 **CURRENT (2026-12-31): live 0.1.81 (D90; Barna, card: "1. Bird with trail, put it live"; branch app-icon) = 0.1.80 + home-screen
-icon. 0.1.82 / D93 = preview trace-marks (phone recording, not live). Next free version 0.1.83, next free decision D94 (D91, D92 = decisions without an app change).**
+icon. 0.1.82 / D93 = preview trace-marks (phone recording, not live). 0.1.83 / D94 = preview frame-rate-fix (corrected frame duration, from 0.1.81; waiting for
+Barna's go-ahead). Next free version 0.1.84, next free decision D95 (D91, D92 = decisions without an app change).**
 **Before it (2026-12-31): 0.1.80 (D89; Barna, card: "Put it live"; branch plot-axis) = 0.1.79 + result plot axis from 0.5,
 lower only for lower points.**
 **Before it (2026-12-31): 0.1.79 (D88; Barna, card: "Put it live"; branch mistakes-expected) = 0.1.78 + note on the
@@ -137,6 +138,12 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D94 2027-01-01 (Barna: "Is there a chance that the frame counting process is buggy?"; card: "Fix it, show me before it goes
+  live"; 0.1.83, branch frame-rate-fix, from main 0.1.81): the frame duration was the median of rounded browser times
+  (iPhone 17 ms = 58.82 Hz in every run, S22 16.7 ms = 59.88 Hz). True rates: iPhone 60.00, S22 59.76 (its own display log
+  agrees). Side effect on iPhone: 399 ms counted as 23 frames instead of 24 (16 of 2,889 figures). Now framePeriod = mean of
+  the intervals between 0.5 and 1.5 x the median. `qc_median_hz` stays a median (limit check only). Report: project files
+  wwit/analysis/frame_count/report.md.
 - D93 2026-12-31 (Barna: "Yes" to preparing a phone recording that checks which figures reach the screen; 0.1.82, branch
   trace-marks, preview only): `?traceMarks=1` labels the figure and mask onsets with performance.mark and stores the clock time
   (`fig_epoch_ms`). The phone records itself (Developer options > System Tracing, categories gfx + webview, Chrome flag
