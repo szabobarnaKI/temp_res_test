@@ -1,6 +1,8 @@
 # temp_res_test web app handoff
 **CURRENT (2027-01-01): live 0.1.84 (D95; Barna, card: "Put it live"; branch highlight-pause) = 0.1.83 + no highlight of the last
-answer after a break, pause screen repaired. Next free version 0.1.85, next free decision D96.**
+answer after a break, pause screen repaired.**
+**PREVIEW ONLY: 0.1.85 (D96, branch balanced-mask, preview/balanced-mask/): line mask equally black on the left and right; details in
+the branch's handoff. Next free version 0.1.86, next free decision D97.**
 **Before it (2027-01-01): 0.1.83 (D94; Barna, card: "Put it live"; branch frame-rate-fix) = 0.1.81 + corrected frame duration
 (refresh rate, frames shown, ms). 0.1.82 / D93 = preview trace-marks (phone recording, not live). D91, D92 = decisions
 without an app change.**
