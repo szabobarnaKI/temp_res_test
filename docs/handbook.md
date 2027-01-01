@@ -4,7 +4,7 @@
 of it. Read this file first; it explains what the app is for, how it works, why it looks the way it does, where it
 stands, and what has to happen next. For details it links to the existing documents instead of repeating them.
 
-**Keep it current.** This handbook describes app version **0.1.86** (live since 2027-01-01). Every change to the app
+**Keep it current.** This handbook describes app version **0.1.87** (live since 2027-01-01). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
 Repository: `szabobarnaKI/temp_res_test` (public; until 2026-12-29 `wwit`, from "Wagon Wheel Illusion Test"; file names and
@@ -201,8 +201,7 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 State on 2027-01-01 (details and dates: top of [handoff.md](handoff.md)):
 
-- **Built, waiting for the PI (branch do-your-best): 0.1.87** (D98): the note on expected wrong answers ends with the request to do one's best with every answer. Trials, timing and scoring unchanged.
-- **Live (`main` = `web-app`): 0.1.86** (D97) = 0.1.85, but a run starts again from the beginning when the app was hidden (phone call).
+- **Live (`main` = `web-app`): 0.1.87** (D98): the note on expected wrong answers ends with the request to do one's best with every answer; trials, timing and scoring unchanged. Before it **0.1.86** (D97) = 0.1.85, but a run starts again from the beginning when the app was hidden (phone call).
 - **Before it: 0.1.85** (D96) = 0.1.84 with the line mask equally black on the left and right (`itMask` 5), because answers were pulled to the side with more black at the leg end; new order of masks in every run (before, every run showed the same masks in the same order); mask logged per trial.
 - Before it **0.1.84** (D95) = 0.1.83, but after a break or a pause the last chosen side is no longer blue while the person waits for the next trial; the pause screen works again when the app is hidden during a trial (the run froze before); trials, timing and scoring unchanged.
 - **Before it: 0.1.83** (D94) = 0.1.81 + corrected frame duration: mean of the ordinary intervals instead of the median of rounded browser times. iPhones now show 60.00 Hz (was 58.82) and no longer log 24 frames as 23; ms values 2% lower on iPhone, 0.2% higher on the S22; results in frames unchanged.
