@@ -4,7 +4,7 @@
 of it. Read this file first; it explains what the app is for, how it works, why it looks the way it does, where it
 stands, and what has to happen next. For details it links to the existing documents instead of repeating them.
 
-**Keep it current.** This handbook describes app version **0.1.85** (live since 2027-01-01). Every change to the app
+**Keep it current.** This handbook describes app version **0.1.86** (preview; live is 0.1.85, since 2027-01-01). Every change to the app
 must update this file in the same commit (see [Section 11](#11-maintaining-this-handbook)).
 
 Repository: `szabobarnaKI/temp_res_test` (public; until 2026-12-29 `wwit`, from "Wagon Wheel Illusion Test"; file names and
@@ -132,7 +132,9 @@ easy-trial wording to the frozen release you use).
 - **Languages.** English, Swedish, Norwegian (Bokmål), Danish, Hungarian (`js/i18n.js`), flag picker, `?lang=xx`.
 - **Pacing (0.1.62; live since 0.1.67).** Neutral progress bar, planned breaks and a thank-you screen (`js/pacing.js`). CSV:
   `break_before_ms`. A schedule of 3 runs on 3 days was tried in 0.1.62 and removed in 0.1.63 (PI: disturbing, D70).
-- **Pause and resume.** Leaving the app or a refresh-rate change pauses the run; interrupted trials are repeated.
+- **Interruptions.** Leaving the app during a run (phone call, other app, screen lock) gives the run up and it starts again from the
+  beginning; `restartedAfter` in the protocol JSON records it (0.1.86, D97; before: it went on). A refresh-rate change pauses the run, which
+  then goes on; the interrupted trial is repeated.
 - **Not yet live:** QR session codes (0.1.56, branch `qr-session`: a QR code carries study, participant ID, settings
   and upload target name; generator page `qr.html`). Preview: https://szabobarnaki.github.io/temp_res_test/preview/qr-session/
 
@@ -199,6 +201,7 @@ need HTTPS on a phone). Useful switches: `?dev=1` (credible interval, QC flags),
 
 State on 2027-01-01 (details and dates: top of [handoff.md](handoff.md)):
 
+- **Preview: 0.1.86** (D97, branch restart-after-call) = 0.1.85, but a run starts again from the beginning when the app was hidden (phone call).
 - **Live (`main` = `web-app`): 0.1.85** (D96) = 0.1.84 with the line mask equally black on the left and right (`itMask` 5), because answers were pulled to the side with more black at the leg end; new order of masks in every run (before, every run showed the same masks in the same order); mask logged per trial.
 - **Before it: 0.1.84** (D95) = 0.1.83, but after a break or a pause the last chosen side is no longer blue while the person waits for the next trial; the pause screen works again when the app is hidden during a trial (the run froze before); trials, timing and scoring unchanged.
 - **Before it: 0.1.83** (D94) = 0.1.81 + corrected frame duration: mean of the ordinary intervals instead of the median of rounded browser times. iPhones now show 60.00 Hz (was 58.82) and no longer log 24 frames as 23; ms values 2% lower on iPhone, 0.2% higher on the S22; results in frames unchanged.

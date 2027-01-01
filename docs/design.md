@@ -152,8 +152,11 @@ should fix them (for example, phone held at a comfortable reading distance, abou
 5. **Thank-you screen** (0.1.62): the same words whatever the result. Only a failed quality check adds a request to repeat the run.
 6. **Result screen** (Section 15) with upload and, for administrators, download buttons.
 
-If the app is hidden (phone call, home button) or the refresh rate changes during the run, the run pauses; "Resume"
-repeats the display check and continues with the remaining trials. The interrupted trial is shown again later.
+If the app is hidden (phone call, home button, screen lock) during a trial, the blank after it or a planned break, the run is given up:
+after a new display check it starts again from the beginning with new trials, because a call may be a significant distraction
+(0.1.86, D97; before, it continued). The page cannot tell a call from other reasons, and it cannot notice a call that only rings or shows a
+banner. If the refresh rate changes, the run pauses; the button repeats the display check and the run continues with the remaining
+trials. The interrupted trial is shown again later.
 
 ## 5. Trial structure
 
@@ -638,6 +641,7 @@ All defaults are in `js/config.js`. Any value can be overridden in the URL for p
 | 0.1.49 | 2026-12-16 | second test: visual temporal order judgement (`?test=2`); IT stays the default | D56 |
 | 0.1.50 | 2026-12-16 | TOJ offset variant (`&tojMode=1`: which disc disappears first) | D57 |
 | 0.1.51 | 2026-12-17 | TOJ result = shortest absolute delay with 75% correct order (IT model on abs SOA); JND/PSS secondary | D58 |
+| 0.1.86 | 2027-01-01 | app hidden during a run = the run starts again from the beginning (js/app.js stopRun); `restartedAfter` in the protocol JSON | D97 |
 | 0.1.85 | 2027-01-01 | IT mask = line pieces equally black on the left and right (`itMask` 5, js/masks.js) | D96 |
 | 0.1.84 | 2027-01-01 | blue highlight of the last answer cleared before a break and after a pause (js/app.js clearChosen); pause screen repaired | D95 |
 | 0.1.83 | 2027-01-01 | frame duration of the display check = mean of the ordinary intervals instead of the median of rounded times (js/framestats.js framePeriod) | D94 |

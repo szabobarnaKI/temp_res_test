@@ -11,9 +11,9 @@ Started 2026-12-18 (D64) from the existing behaviour; extend with every new feat
 | REQ-Q1 | Every run gets a QC verdict and flag codes from fixed limits (qc_limits.md) | qc: all tests |
 | REQ-Q2 | Interrupted / timed-out trials are repeated and not counted | it: invalid trials shown again; toj: invalid shown again |
 | REQ-P1 | Progress bar and breaks never depend on right or wrong answers; the bar never goes back; it is visible during the whole test and changes only between trials | pacing: "bar and breaks are neutral", "bar never goes back"; headless check (visibility) |
-| REQ-P2 | Breaks are self-paced, come once each, and their length is recorded; app hidden in a break = new display check | pacing: "breaks come once each", "break length goes into the CSV"; headless check |
+| REQ-P2 | Breaks are self-paced, come once each, and their length is recorded; app hidden in a break: see REQ-P4 | pacing: "breaks come once each", "break length goes into the CSV"; headless check |
 | REQ-P3 | After a break or a pause neither answer side is highlighted before the next trial | pacing: "highlight of the last answer is cleared"; headless check |
-| REQ-P4 | App hidden during a trial, or wrong refresh rate in a trial = pause screen, new display check, and the run goes on | pacing: "the pause screen can show its text"; headless check (app hidden in a trial) |
+| REQ-P4 | App hidden in a trial, the blank after it or a break = pause screen, new display check, and a new run from the beginning that records the given-up starts; wrong refresh rate in a trial = pause screen, new display check, and the run goes on (0.1.86, D97) | pacing: "the pause screen can show its text", "the run starts again"; headless check (app hidden in a trial and in a break) |
 | REQ-V1 | Every CSV row carries app_version, build_hash, url_overrides, protocol JSON | qc: CSV carries build hash; core: CSV columns |
 | REQ-V2 | build_hash matches the shipped files | build: fingerprint up to date |
 | REQ-V3 | CSV rows carry the real OS and browser version where the browser gives them; a run never depends on it | screen: "OS and browser version"; qc: CSV columns |

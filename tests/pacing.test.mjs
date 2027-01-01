@@ -62,9 +62,20 @@ test('D95 the highlight of the last answer is cleared before a break and when th
   assert.ok(run.includes('clearChosen()') && run.indexOf('clearChosen()') < run.indexOf('while (!s.done)'));
 });
 
-test('D95 the pause screen can show its text: no local variable t in runTrials', () => {
+test('D95 the pause screen can show its text: no local variable t in runTrials or stopRun', () => {
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const run = app.slice(app.indexOf('async function runTrials(')).split('\n}\n')[0];
-  assert.ok(run.includes("t('pauseHidden')"));
-  assert.ok(!/\b(const|let|var) t\b/.test(run));
+  const stop = app.slice(app.indexOf('function stopRun(')).split('\n}\n')[0];
+  assert.ok(stop.includes("t('pauseHidden')") && run.includes('stopRun(hidden)'));
+  for (const b of [run, stop]) assert.ok(!/\b(const|let|var) t\b/.test(b));
+});
+
+test('D97 app hidden in a trial, the blank after it or a break = the run starts again; wrong refresh rate = it goes on', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const run = app.slice(app.indexOf('async function runTrials(')).split('\n}\n')[0];
+  assert.ok(run.includes('if (state.aborted) { stopRun(true); return; }'));                            // break
+  assert.ok(run.includes("rec.reason === 'aborted' || (state.aborted && !s.done)"));                   // trial, blank
+  assert.ok(app.includes("runCheck(restartNext ? 'restart' : 'test')"));
+  assert.ok(app.includes("afterCheck === 'restart') startSession()"));
+  assert.ok(app.includes('restartedAfter: state.restarts.join'));                                      // recorded
 });

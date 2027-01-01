@@ -1,6 +1,8 @@
 # temp_res_test web app handoff
+**PREVIEW (2027-01-01): 0.1.86 (D97, branch restart-after-call, preview/restart-after-call/) = 0.1.85 + the run starts again from the
+beginning when the app was hidden (phone call). Live only after Barna's OK. Next free version 0.1.87, next free decision D98.**
 **CURRENT (2027-01-01): live 0.1.85 (D96; Barna, card: "Put it live"; branch balanced-mask) = 0.1.84 + line mask equally black on
-the left and right (itMask 5). Next free version 0.1.86, next free decision D97.**
+the left and right (itMask 5).**
 **Before it (2027-01-01): 0.1.84 (D95; Barna, card: "Put it live"; branch highlight-pause) = 0.1.83 + no highlight of the last
 answer after a break, pause screen repaired.**
 **Before it (2027-01-01): 0.1.83 (D94; Barna, card: "Put it live"; branch frame-rate-fix) = 0.1.81 + corrected frame duration
@@ -144,6 +146,13 @@ Not yet confirmed: 5 cm ruler check, QR camera, iPhone Safari.
    only if Barna asks.
 
 ## Decisions
+- D97 2027-01-01 (Barna: "If the run is paused due to a call, restart it instead of continue, as a phone call may be a significant
+  distraction."; 0.1.86, branch restart-after-call, from main 0.1.85): a web page cannot see why it was hidden, so ANY hiding of the
+  page (call, other app, screen lock) during a trial, the blank after it or a planned break gives the run up; the pause screen says so and
+  the next start is a new run (new session id, seed and trials) after a new display check. The given-up trials are not saved or uploaded;
+  the protocol JSON of the new run has `restartedAfter` = trials shown in each given-up start, e.g. "3 7". Unchanged: a wrong refresh rate
+  pauses and goes on (the person may have to open the phone settings); planned breaks. Not detected: a call that only rings or shows a
+  banner while the page stays visible. Checked headless (hidden in a trial and in a break), not on a phone.
 - D96 2027-01-01 (Barna: "the line mask is often asymmetrically distributed, and dense sides may modify the side perception
   heavily ... would a more balancedly distributed line mask be more appropriate?"; 0.1.85, branch balanced-mask, from main 0.1.84;
   tried as a preview first: "The mask felt ok", live the same evening): the exact masks of 21 pilot runs (1776 trials) were rebuilt. Answers are pulled to the side with more black at the leg
